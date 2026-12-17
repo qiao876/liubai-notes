@@ -17,7 +17,8 @@ foreach($style in @('FluentWinUI3','Fusion','Imagine','Material','Universal','Wi
  Remove-RuntimeItem "qml/QtQuick/Controls/$style"
  foreach($suffix in @('','StyleImpl')){Remove-RuntimeItem "Qt6QuickControls2$style$suffix.dll"}
 }
-foreach($relative in @('qmltooling','dxcompiler.dll','opengl32sw.dll','Qt6Quick3DUtils.dll')){Remove-RuntimeItem $relative}
+# Windows 10+ already supplies D3DCompiler_47; use the operating-system copy.
+foreach($relative in @('qmltooling','dxcompiler.dll','D3Dcompiler_47.dll','opengl32sw.dll','Qt6Quick3DUtils.dll')){Remove-RuntimeItem $relative}
 Remove-RuntimeItem 'qml/FluentUI/Font/FluentIcons.ttf'
 foreach($subdir in @('qml/FluentUI','qml/Qt5Compat')){
  Get-ChildItem -LiteralPath (Join-Path $root $subdir) -File -Recurse | Where-Object {$_.Extension -in @('.debug','.a','.qrc')} | ForEach-Object {Remove-RuntimeItem ([IO.Path]::GetRelativePath($root,$_.FullName))}

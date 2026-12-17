@@ -1,4 +1,6 @@
-#define AppVersion "1.1.1"
+#define VersionFile FileOpen(AddBackslash(SourcePath) + "..\VERSION")
+#define AppVersion Trim(FileRead(VersionFile))
+#expr FileClose(VersionFile)
 [Setup]
 #ifdef InstallerTest
 AppId={{A29C838D-D1CD-4F90-A89C-590C52401A26}
@@ -38,6 +40,7 @@ Source: "..\FluentNotes\*"; DestDir: "{app}"; Excludes: "data,data\*,FluentNotes
 [InstallDelete]
 ; Only obsolete runtime files; never touch data.
 Type: files; Name: "{app}\qml\FluentUI\Font\FluentIcons.ttf"
+Type: files; Name: "{app}\D3Dcompiler_47.dll"
 Type: filesandordirs; Name: "{app}\qml\QtQuick\Controls\FluentWinUI3"
 Type: files; Name: "{app}\Qt6QuickControls2FluentWinUI3.dll"
 Type: files; Name: "{app}\Qt6QuickControls2FluentWinUI3StyleImpl.dll"

@@ -2,7 +2,7 @@
 
 构建：在根目录运行 build-installer.ps1。它使用 tools/installer-builder/ISCC.exe，也可通过 -Compiler 指定另一份 Inno Setup 编译器。
 
-输入是已部署并验证的 FluentNotes 文件夹。输出为 dist/FluentNotes-Setup-1.1.1-x64.exe 和 SHA-256 文件。先更新程序时运行 build-notes.ps1，再运行 build-installer.ps1；发布新版本时修改 FluentNotes.iss 的 AppVersion 及构建脚本中的输出文件名，保持正式 AppId 不变。
+输入是已部署并验证的 FluentNotes 文件夹。输出为 dist/FluentNotes-Setup-版本号-x64.exe 和 SHA-256 文件。先运行 build-notes.ps1，再运行 build-installer.ps1。新版本只修改根目录 VERSION 中的版本号，应用与安装程序共同读取它；保持正式 AppId 不变。
 
 FluentNotes.iss 设置当前用户安装、中文向导、安装路径选择、开始菜单和可选桌面快捷方式。不会创建开机启动项或删除个人笔记。关闭运行中程序由用户完成，不使用强制结束。PrepareToInstall 和 InitializeUninstall 从 Qt 锁文件读取 PID 并检查进程是否存活，避免仅凭陈旧锁文件阻止更新。
 

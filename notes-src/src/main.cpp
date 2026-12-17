@@ -25,6 +25,7 @@ int main(int argc, char **argv)
     QApplication app(argc, argv);
     app.setOrganizationName("NoteStudio");
     app.setApplicationName("FluentNotes");
+    app.setApplicationVersion(QStringLiteral(NOTES_VERSION));
     QQuickStyle::setStyle("Basic");
     const auto args = app.arguments();
     if (args.contains("--software-rendering"))

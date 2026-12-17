@@ -28,6 +28,8 @@ Qt5Compat.GraphicalEffects 使用 6.10.1 源码，固定提交 dbc825317c030701b
 
 ## 发布范围
 
+程序要求 Windows 10 / 11。Direct3D 编译器和图标字体使用操作系统已安装的组件，不在安装包中另行复制这些微软文件。
+
 GitHub 源码仓库不包含 Qt / MinGW 二进制、上游微软字体、依赖源码副本或个人笔记。许可证和可复现的依赖补丁随源码保留。对外发布二进制时，应将许可证与对应的依赖源码获取材料一起提供；不要直接重新发布早期未包含本声明的安装包。
 
 参考：[Qt 许可](https://doc.qt.io/qt-6.10/licensing.html)、[Qt 第三方代码](https://doc.qt.io/qt-6.10/licenses-used-in-qt.html)、[Qt Shader Tools](https://doc.qt.io/qt-6.10/qtshadertools-index.html)、[Qt LGPL 说明](https://www.qt.io/development/open-source-lgpl-obligations)。

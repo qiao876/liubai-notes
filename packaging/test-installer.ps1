@@ -19,13 +19,18 @@ $passed=$false
 try{
  & $Compiler '/DInstallerTest' ('/O'+$testRoot) "$workspace/packaging/FluentNotes.iss" *> "$testRoot/compile.log"
  if($LASTEXITCODE -ne 0){Get-Content "$testRoot/compile.log" -Tail 20;throw 'Test installer build failed'}
- $installer=Join-Path $testRoot 'FluentNotes-Setup-1.1.1-x64.exe'
+ $version=(Get-Content -LiteralPath "$workspace/VERSION" -Raw).Trim()
+ $installer=Join-Path $testRoot "FluentNotes-Setup-$version-x64.exe"
  Run-TestProcess $installer ('/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /NOICONS /TASKS="" /DIR="'+$installDir+'" /LOG="'+$testRoot+'/install.log"')
  if(!(Test-Path -LiteralPath "$installDir/FluentNotes.exe") -or !(Test-Path $registry)){throw 'Installed application or uninstall registration missing'}
  if(Get-ChildItem -LiteralPath $installDir -Recurse -File | Where-Object {$_.Name -like 'FluentNotes.previous-*' -or $_.Name -in @('notes.json','notes.json.bak','app.lock')}){throw 'Unexpected personal or previous-version files in installer'}
  if((Get-FileHash "$installDir/FluentNotes.exe").Hash -ne (Get-FileHash "$workspace/FluentNotes/FluentNotes.exe").Hash){throw 'Installed program differs from release'}
+ foreach($required in @('LICENSE','docs/THIRD_PARTY_NOTICES.md','docs/DEPENDENCY_SOURCES.md','licenses/FluentUI/LGPL-2.1.txt','licenses/Qt/LGPL-3.0-only.txt','licenses/MinGW/gcc/COPYING.RUNTIME')){
+  if(!(Test-Path -LiteralPath (Join-Path $installDir $required))){throw "Missing installed license: $required"}
+ }
+ if(Test-Path -LiteralPath "$installDir/qml/FluentUI/Font/FluentIcons.ttf"){throw 'Installer contains the removed bundled font'}
  $env:PATH="$env:SystemRoot\System32;$env:SystemRoot";$env:QT_FORCE_STDERR_LOGGING='1'
- $app=Start-Process -FilePath "$installDir/FluentNotes.exe" -ArgumentList '--demo','--software-rendering','--capture',('"'+$testRoot+'/installed.png"') -RedirectStandardError "$testRoot/runtime.log" -PassThru
+ $app=Start-Process -FilePath "$installDir/FluentNotes.exe" -ArgumentList '--demo','--software-rendering','--capture',('"'+$testRoot+'/installed.png"') -WindowStyle Hidden -RedirectStandardError "$testRoot/runtime.log" -PassThru
  if(!$app.WaitForExit(20000)){throw 'Installed demo timed out'}
  if($app.ExitCode -ne 0 -or (Get-Item "$testRoot/runtime.log").Length -gt 0){Get-Content "$testRoot/runtime.log";throw 'Installed program failed'}
  New-Item -ItemType Directory -Path "$installDir/data" | Out-Null

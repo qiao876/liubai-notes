@@ -10,6 +10,8 @@ Windows 桌面笔记软件，使用 C++17、Qt Quick 和 FluentUI。当前版本
 
 本地已构建版本：运行 **FluentNotes/FluentNotes.exe**。安装包位于 dist/FluentNotes-Setup-1.1.1-x64.exe，校验文件为同名 .sha256。
 
+对外下载见 [GitHub Releases](https://github.com/qiao876/liubai-notes/releases)，或直接[下载 1.1.1 Windows 安装包](https://github.com/qiao876/liubai-notes/releases/download/v1.1.1/FluentNotes-Setup-1.1.1-x64.exe)。普通用户下载 FluentNotes-Setup-版本号-x64.exe 即可；Dependencies-sources 附件是依赖源码材料，无需下载安装。
+
 笔记和设置保存在 **安装目录下的 data/**，请安装到当前用户可写的位置。升级与卸载保留数据。首次运行会在新位置没有数据时尝试迁移旧版用户目录中的笔记。Preview-Notes.cmd 使用内存示例，不读取或修改个人笔记。
 
 系统要求：Windows 10 / 11 x64。真实桌面液态玻璃需要 Windows 10 2004 或更高版本及可用 GPU；也可以选择白瓷材质，或使用 --software-rendering 启动。
@@ -37,6 +39,8 @@ $ninja = 'C:\qiao\Qt\Tools\Ninja\ninja.exe'
 真实桌面折射测试需要交互式 Windows 桌面，可另外运行 test-notes-lens.ps1，并传入自己的 -QtRoot、-CompilerBin。测试使用受控文字和网格背景。
 
 ## 安装包
+
+版本号统一读取根目录 VERSION，更新记录维护在 [CHANGELOG.md](CHANGELOG.md)。从修复或新增功能到发布的完整流程见 [发布流程](docs/RELEASING.md)。
 
 安装 Inno Setup，完成应用构建后执行：
 

@@ -5,6 +5,8 @@
 /qt5compat-build/
 /fluent-deps/
 /notes-build/
+/.installer-check-*/
+/.runtime-check-*/
 /FluentNotes/
 /dist/
 /tools/

@@ -11,7 +11,7 @@
 | Qt SVG 6.10.1 SDK 源版本 | https://github.com/qt/qtsvg/tree/4b1a183d3592f497bc3fd3a2c7130f228175b899 |
 | Qt Shader Tools 6.10.1 | https://github.com/qt/qtshadertools/tree/v6.10.1 |
 | GCC 13.1.0 | https://ftp.gnu.org/gnu/gcc/gcc-13.1.0/ |
-| MinGW-w64 / winpthreads | 使用 Qt MinGW 13.1.0 工具链随附的版本，版权与声明见 licenses/MinGW/ |
+| MinGW-w64 / winpthreads | 11.0.1，https://github.com/mingw-w64/mingw-w64/tree/v11.0.1，版权与声明见 licenses/MinGW/ |
 
 Qt 官方源码归档位于 https://download.qt.io/archive/qt/6.10/6.10.1/submodules/ 。SDK 中更精确的源提交、组件来源和版本记录在 licenses/Qt/sbom/ 的 downloadLocation、versionInfo 字段中；涉及第三方库时还应保留这些模块内的对应源码与声明。
 
@@ -19,4 +19,4 @@ Qt 官方源码归档位于 https://download.qt.io/archive/qt/6.10/6.10.1/submod
 
 替换运行库前完全退出托盘中的应用，备份自己的 data/。使用同架构与 ABI 兼容的动态库替换运行目录中相应 DLL / QML 模块，保留需要的配套插件。源码和构建脚本不限制用户重新编译或调试这些修改。
 
-发布二进制时，应另附对应依赖源码包或满足许可要求的源码提供材料。本文件是版本与重建说明，不冒充已上传到 Releases 的源码包，也不作尚未落实的长期源码提供承诺。当前这一轮准备的是 GitHub 源码仓库。
+v1.1.1 Releases 配套提供 FluentNotes-Dependencies-1.1.1-sources.zip，包含上述 Qt 模块源码、FluentUI 构建源码与分发补丁、GCC 13.1.0、MinGW-w64 11.0.1，以及 MinGW-Builds 发布时期的构建脚本与构建配置信息。源码包内列出来源、提交和 SHA256。FluentUI 源码归档不含微软字体或上游预编译 DLL；使用本仓库脚本应用补丁后按 Qt 6 构建。后续更换依赖时同步更新源码材料，不能只替换安装程序。
