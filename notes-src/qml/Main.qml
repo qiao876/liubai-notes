@@ -1,0 +1,612 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import QtQuick.Window
+import FluentUI 1.0
+import "components"
+
+ApplicationWindow {
+    id: app
+    readonly property QtObject colors: WhitePalette {}
+    required property var formatter
+    required property var service
+    required property var materials
+    property var materialRuntime: null
+    readonly property string materialMode: materialRuntime ? materialRuntime.effectiveMode : materials.mode
+    required property bool demo
+    required property bool resident
+    property string selectedId: ""
+    property var selectedIds: []
+    property string anchorId: ""
+    property var pendingPurgeIds: []
+    property bool trash: false
+    property bool mobileEditor: false
+    required property var windowController
+    readonly property bool windowMaximized: windowController.maximized
+    function minimizeWindow() {
+        windowController.minimize();
+    }
+    function restoreWindow() {
+        windowController.restore();
+    }
+    function toggleMaximized() {
+        windowController.toggleMaximized();
+    }
+    property string query: ""
+    property bool narrow: width < 900
+    property string pendingPurgeId: ""
+    property string pendingPurgeTitle: ""
+    width: Math.min(1180, Screen.desktopAvailableWidth * 0.9)
+    height: Math.min(820, Screen.desktopAvailableHeight * 0.9)
+    minimumWidth: 720
+    minimumHeight: 520
+    visible: true
+    title: "留白笔记 · Fluent Notes"
+    color: "transparent"
+    flags: Qt.Window | Qt.FramelessWindowHint
+    font.family: "Microsoft YaHei UI"
+    font.pixelSize: 14
+    onClosing: function (event) {
+        if (!service.flush()) {
+            event.accepted = false;
+            return;
+        }
+        if (resident) {
+            event.accepted = false;
+            windowController.hideWindow();
+        }
+    }
+    function select(id) {
+        selectedIds = id ? [id] : [];
+        anchorId = id;
+        selectedId = id;
+        editor.load();
+        mobileEditor = true;
+    }
+    function filteredNotes() {
+        const q = query.toLowerCase();
+        return service.notes.filter(n => n.deleted === trash && (!q || (n.title + "\n" + n.body).toLowerCase().includes(q)));
+    }
+    function actionIds() {
+        const visible = filteredNotes().map(n => n.id);
+        return selectedIds.filter(id => visible.includes(id));
+    }
+    function ensureSelection(index) {
+        const notes = filteredNotes(), visible = notes.map(n => n.id);
+        selectedIds = selectedIds.filter(id => visible.includes(id));
+        if (selectedIds.includes(selectedId))
+            return;
+        const wasOpen = mobileEditor;
+        if (selectedIds.length) {
+            selectedId = selectedIds[0];
+            editor.load();
+        } else if (notes.length)
+            select(notes[Math.max(0, Math.min(index || 0, notes.length - 1))].id);
+        else {
+            selectedId = "";
+            selectedIds = [];
+            anchorId = "";
+            editor.load();
+        }
+        mobileEditor = notes.length ? wasOpen : false;
+    }
+    function resetScope() {
+        const wasOpen = mobileEditor;
+        selectedIds = [];
+        ensureSelection(0);
+        mobileEditor = selectedId !== "" && wasOpen;
+    }
+    onTrashChanged: resetScope()
+    onQueryChanged: resetScope()
+    function clickNote(id, modifiers) {
+        const visible = filteredNotes().map(n => n.id);
+        const control = (modifiers & Qt.ControlModifier) !== 0, shift = (modifiers & Qt.ShiftModifier) !== 0;
+        if (!control && !shift) {
+            select(id);
+            return;
+        }
+        let ids = actionIds();
+        if (shift) {
+            const anchor = visible.includes(anchorId) ? anchorId : id;
+            anchorId = anchor;
+            const first = visible.indexOf(anchor), last = visible.indexOf(id);
+            const range = visible.slice(Math.min(first, last), Math.max(first, last) + 1);
+            ids = control ? Array.from(new Set(ids.concat(range))) : range;
+        } else {
+            ids = ids.includes(id) ? ids.filter(value => value !== id) : ids.concat([id]);
+            anchorId = id;
+        }
+        selectedIds = ids;
+        selectedId = ids.includes(id) ? id : ids.length ? ids[ids.length - 1] : "";
+        editor.load();
+        mobileEditor = false;
+    }
+    function selectAll() {
+        selectedIds = filteredNotes().map(n => n.id);
+        selectedId = selectedIds.includes(selectedId) ? selectedId : selectedIds[0] || "";
+        anchorId = selectedId;
+        editor.load();
+        mobileEditor = false;
+        noteList.forceActiveFocus();
+    }
+    function clearSelection() {
+        selectedIds = [];
+        selectedId = "";
+        anchorId = "";
+        editor.load();
+        mobileEditor = false;
+    }
+    function transferNote(restore) {
+        const ids = actionIds(), index = filteredNotes().findIndex(n => ids.includes(n.id));
+        if (service.applyBatch(ids, restore ? "restore" : "remove"))
+            ensureSelection(index);
+    }
+    function smoke() {
+        add();
+        if (!editor.smoke())
+            return false;
+        const original = selectedId;
+        add();
+        const other = selectedId;
+        transferNote(false);
+        if (selectedId !== original)
+            return false;
+        trash = true;
+        if (selectedId !== other || editor.timerVisible())
+            return false;
+        transferNote(true);
+        if (selectedId !== "")
+            return false;
+        trash = false;
+        if (selectedId !== other)
+            return false;
+        select(original);
+        add();
+        const discarded = selectedId;
+        transferNote(false);
+        add();
+        const adjacent = selectedId;
+        transferNote(false);
+        trash = true;
+        select(discarded);
+        requestPurge();
+        if (!purgeDialog.visible || pendingPurgeId !== discarded)
+            return false;
+        purgeDialog.reject();
+        if (!service.get(discarded).id)
+            return false;
+        requestPurge();
+        purgeDialog.accept();
+        if (service.get(discarded).id || selectedId !== adjacent)
+            return false;
+        requestPurge();
+        purgeDialog.accept();
+        if (service.get(adjacent).id || selectedId !== "")
+            return false;
+        trash = false;
+        select(original);
+        add();
+        const batchA = selectedId;
+        add();
+        const batchB = selectedId;
+        clickNote(batchA, Qt.NoModifier);
+        clickNote(batchB, Qt.ControlModifier);
+        if (selectedIds.length !== 2)
+            return false;
+        transferNote(false);
+        trash = true;
+        selectAll();
+        if (selectedIds.length !== 2)
+            return false;
+        transferNote(true);
+        if (selectedId !== "")
+            return false;
+        trash = false;
+        clickNote(batchA, Qt.NoModifier);
+        clickNote(batchB, Qt.ControlModifier);
+        transferNote(false);
+        trash = true;
+        selectAll();
+        requestPurge();
+        if (pendingPurgeIds.length !== 2)
+            return false;
+        purgeDialog.reject();
+        if (!service.get(batchA).id || !service.get(batchB).id)
+            return false;
+        requestPurge();
+        purgeDialog.accept();
+        if (service.get(batchA).id || service.get(batchB).id || selectedId !== "")
+            return false;
+        trash = false;
+        select(original);
+        selectAll();
+        editor.preview = true;
+        return true;
+    }
+    function requestPurge() {
+        const ids = actionIds();
+        if (!ids.length || ids.some(id => !service.get(id).deleted))
+            return;
+        pendingPurgeIds = ids.slice();
+        pendingPurgeId = ids[0];
+        pendingPurgeTitle = service.get(ids[0]).title || "未命名笔记";
+        purgeDialog.open();
+    }
+    function confirmPurge() {
+        const index = filteredNotes().findIndex(n => pendingPurgeIds.includes(n.id));
+        if (service.applyBatch(pendingPurgeIds, "purge"))
+            ensureSelection(index);
+    }
+    function add() {
+        const id = service.create();
+        if (id) {
+            trash = false;
+            query = "";
+            select(id);
+        }
+    }
+    Shortcut {
+        sequence: "Ctrl+A"
+        enabled: noteList.activeFocus && !purgeDialog.visible
+        onActivated: app.selectAll()
+    }
+    Shortcut {
+        enabled: !purgeDialog.visible
+        sequence: "Ctrl+N"
+        onActivated: app.add()
+    }
+    Shortcut {
+        sequence: "Ctrl+F"
+        onActivated: {
+            app.mobileEditor = false;
+            Qt.callLater(function () {
+                search.forceActiveFocus();
+            });
+        }
+    }
+    Shortcut {
+        sequence: "Ctrl+S"
+        onActivated: service.flush()
+    }
+    Component.onCompleted: {
+        FluApp.init(app, Qt.locale("zh_CN"));
+        FluTheme.darkMode = FluThemeType.Light;
+        FluTheme.primaryColor = "#687481";
+        FluTextStyle.Body = Qt.font({
+            family: "Microsoft YaHei UI",
+            pixelSize: 14
+        });
+        ensureSelection(0);
+    }
+    property bool nativeGlassActive: false
+    property var desktopCapture: null
+    readonly property bool darkBackdrop: materialMode === "liquid" && !!(desktopCapture && desktopCapture.available && desktopCapture.backgroundDark)
+    onDarkBackdropChanged: FluTheme.darkMode = darkBackdrop ? FluThemeType.Dark : FluThemeType.Light
+    property alias lensSource: captureFrame
+    property point lensPointer: Qt.point(width * .4, 40)
+    property point lensDrift: Qt.point(0, 0)
+    property real lensPressure: 0
+    Behavior on lensPressure {
+        NumberAnimation {
+            duration: 180
+            easing.type: Easing.OutCubic
+        }
+    }
+    Behavior on lensDrift {
+        PropertyAnimation {
+            duration: 160
+        }
+    }
+    Image {
+        id: captureFrame
+        visible: false
+        cache: false
+        source: app.desktopCapture && app.desktopCapture.available ? "image://desktopLens/" + app.desktopCapture.revision : ""
+    }
+    HoverHandler {
+        onPointChanged: {
+            app.lensDrift = Qt.point((point.position.x - app.lensPointer.x) * .25, (point.position.y - app.lensPointer.y) * .25);
+            app.lensPointer = point.position;
+        }
+    }
+    Timer {
+        interval: 60
+        repeat: true
+        running: Math.abs(app.lensDrift.x) + Math.abs(app.lensDrift.y) > .1
+        onTriggered: app.lensDrift = Qt.point(app.lensDrift.x * .5, app.lensDrift.y * .5)
+    }
+    GlassPanel {
+        windowSurface: true
+        anchors.fill: parent
+        radius: app.windowMaximized ? 0 : 20
+        border.width: 2
+        border.color: "#bd8c96a3"
+        topTint: app.nativeGlassActive ? "#33ffffff" : "#e0fbfbfc"
+        bottomTint: app.nativeGlassActive ? "#26f2f3f4" : "#d9f0f1f3"
+    }
+    GlassTitleBar {
+        id: glassTitle
+        anchors {
+            left: parent.left
+            right: parent.right
+            top: parent.top
+        }
+        window: app
+    }
+    WindowResizeHandles {
+        anchors.fill: parent
+        window: app
+        z: 20
+    }
+    RowLayout {
+        anchors {
+            left: parent.left
+            right: parent.right
+            top: glassTitle.bottom
+            bottom: parent.bottom
+        }
+        spacing: 0
+        GlassPanel {
+            radius: 0
+            topTint: "#18ffffff"
+            bottomTint: "#12eef0f3"
+            visible: !app.narrow || !app.mobileEditor
+            Layout.preferredWidth: app.narrow ? app.width : Math.min(360, app.width * 0.31)
+            Layout.fillHeight: true
+
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.margins: app.narrow ? 20 : 26
+                spacing: 16
+                RowLayout {
+                    Layout.fillWidth: true
+                    Text {
+                        text: "留白"
+                        font.pixelSize: 26
+                        font.bold: true
+                        color: app.colors.text
+                        Layout.fillWidth: true
+                    }
+                    GlassButton {
+                        objectName: "materialButton"
+                        text: "材质 ▾"
+                        horizontalPadding: 8
+                        onClicked: materialMenu.open()
+                        Menu {
+                            id: materialMenu
+                            objectName: "materialMenu"
+                            popupType: Popup.Item
+                            width: 190
+                            padding: 6
+                            y: parent.height + 4
+                            onAboutToShow: {
+                                porcelainMaterial.checked = app.materialMode === "porcelain";
+                                frostMaterial.checked = app.materialMode === "frost";
+                                liquidMaterial.checked = app.materialMode === "liquid";
+                            }
+                            background: GlassPanel {
+                                radius: 12
+                                topTint: app.colors.popupTop
+                                bottomTint: app.colors.popupBottom
+                            }
+                            GlassMenuItem {
+                                id: porcelainMaterial
+                                objectName: "material_porcelain"
+                                text: "白瓷"
+                                checkable: true
+                                autoExclusive: true
+                                onTriggered: materials.setMode("porcelain")
+                            }
+                            GlassMenuItem {
+                                id: frostMaterial
+                                objectName: "material_frost"
+                                text: "柔雾玻璃"
+                                checkable: true
+                                autoExclusive: true
+                                onTriggered: materials.setMode("frost")
+                            }
+                            GlassMenuItem {
+                                id: liquidMaterial
+                                objectName: "material_liquid"
+                                text: "液态玻璃"
+                                checkable: true
+                                autoExclusive: true
+                                onTriggered: materials.setMode("liquid")
+                            }
+                        }
+                    }
+                    GlassAction {
+                        objectName: "addNoteButton"
+                        text: "添加新笔记"
+                        disabled: !service.writable
+                        onClicked: app.add()
+                    }
+                }
+                Text {
+                    text: "记下想法，给专注留一点时间。"
+                    color: app.colors.mutedText
+                    font.pixelSize: 12
+                }
+                FluTextBox {
+                    id: search
+                    background: GlassPanel {
+                        radius: 10
+                        topTint: "#35ffffff"
+                        bottomTint: "#bffffffF"
+                        border.color: search.activeFocus ? app.colors.focusOutline : app.colors.outline
+                    }
+                    Layout.fillWidth: true
+                    text: app.query
+                    placeholderText: "搜索标题或正文 · Ctrl+F"
+                    onTextEdited: app.query = text
+                }
+                RowLayout {
+                    GlassButton {
+                        text: "全部笔记"
+                        onClicked: app.trash = false
+                    }
+                    GlassButton {
+                        text: "回收站"
+                        onClicked: app.trash = true
+                    }
+                    Item {
+                        Layout.fillWidth: true
+                    }
+                }
+                ListView {
+                    id: noteList
+                    objectName: "notesList"
+                    focus: true
+                    Keys.onEscapePressed: app.clearSelection()
+                    Keys.onReturnPressed: if (app.selectedId)
+                        app.mobileEditor = true
+                    Keys.onEnterPressed: if (app.selectedId)
+                        app.mobileEditor = true
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    clip: true
+                    spacing: 8
+                    model: app.filteredNotes()
+                    ScrollBar.vertical: ScrollBar {}
+                    delegate: GlassPanel {
+                        required property var modelData
+                        objectName: "noteRow_" + modelData.id
+                        width: noteList.width
+                        height: 114
+                        radius: 10
+                        topTint: app.selectedIds.includes(modelData.id) ? app.colors.selectionTop : app.colors.panelTop
+                        bottomTint: app.selectedIds.includes(modelData.id) ? app.colors.selectionBottom : app.colors.panelBottom
+                        border.width: app.selectedId === modelData.id ? 2 : 1
+                        border.color: app.selectedIds.includes(modelData.id) ? app.colors.selectedOutline : app.colors.outline
+                        ColumnLayout {
+                            anchors.fill: parent
+                            anchors.margins: 14
+                            spacing: 6
+                            Text {
+                                text: modelData.title || "未命名笔记"
+                                textFormat: Text.PlainText
+                                Layout.fillWidth: true
+                                elide: Text.ElideRight
+                                font.bold: true
+                                color: app.colors.text
+                            }
+                            Text {
+                                text: modelData.body.replace(/\n/g, " ") || "还没有正文"
+                                textFormat: Text.PlainText
+                                Layout.fillWidth: true
+                                elide: Text.ElideRight
+                                color: app.colors.mutedText
+                                font.pixelSize: 12
+                            }
+                            Text {
+                                text: modelData.notified ? "● 倒计时已结束" : modelData.deadline > 0 ? "◷ 第 " + (modelData.completedCycles + 1) + "/" + modelData.totalCycles + " 次计时中" : modelData.updated
+                                color: modelData.notified ? (app.darkBackdrop ? "#e9bea5" : "#9a6b47") : app.colors.mutedText
+                                font.pixelSize: 11
+                            }
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: function (mouse) {
+                                app.clickNote(parent.modelData.id, mouse.modifiers);
+                                noteList.forceActiveFocus();
+                            }
+                        }
+                    }
+                    Text {
+                        anchors.centerIn: parent
+                        visible: noteList.count === 0
+                        text: app.trash ? "回收站是空的" : "还没有笔记，写下第一句话吧。"
+                        color: app.colors.mutedText
+                        font.pixelSize: 12
+                    }
+                }
+                Text {
+                    text: app.demo ? "示例模式 · 不写入文件" : service.dirty ? "正在保存…" : "已自动保存 · 本机存储"
+                    color: app.colors.mutedText
+                    font.pixelSize: 11
+                }
+            }
+        }
+        NoteEditor {
+            id: editor
+            visible: !app.narrow || app.mobileEditor
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            service: app.service
+            formatter: app.formatter
+            noteId: app.selectedId
+            compact: app.narrow
+            onBackRequested: app.mobileEditor = false
+            onPurgeRequested: app.requestPurge()
+            onTransferRequested: function (restore) {
+                app.transferNote(restore);
+            }
+        }
+    }
+    Dialog {
+        id: purgeDialog
+        background: GlassPanel {
+            radius: 16
+            topTint: "#edf9fafb"
+            bottomTint: "#d9eff1f3"
+        }
+        objectName: "purgeConfirmation"
+        anchors.centerIn: parent
+        width: Math.min(440, app.width - 40)
+        modal: true
+        title: "彻底删除笔记"
+        closePolicy: Popup.CloseOnEscape
+        onAccepted: app.confirmPurge()
+        onClosed: {
+            app.pendingPurgeIds = [];
+            app.pendingPurgeId = "";
+            app.pendingPurgeTitle = "";
+        }
+        contentItem: ColumnLayout {
+            spacing: 20
+            Label {
+                color: app.colors.text
+                Layout.fillWidth: true
+                text: (app.pendingPurgeIds.length > 1 ? "确定彻底删除选中的 " + app.pendingPurgeIds.length + " 条笔记？" : "确定彻底删除“" + app.pendingPurgeTitle + "”？") + "\n删除后无法从回收站还原。"
+                textFormat: Text.PlainText
+                wrapMode: Text.WordWrap
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                Item {
+                    Layout.fillWidth: true
+                }
+                GlassButton {
+                    text: "取消"
+                    onClicked: purgeDialog.reject()
+                }
+                GlassAction {
+                    objectName: "confirmPurgeButton"
+                    text: "彻底删除"
+                    danger: true
+                    onClicked: purgeDialog.accept()
+                }
+            }
+        }
+    }
+    Rectangle {
+        visible: errorText.text !== ""
+        anchors {
+            left: parent.left
+            right: parent.right
+            bottom: parent.bottom
+        }
+        height: errorText.implicitHeight + 24
+        color: "#fff0e8"
+        Text {
+            id: errorText
+            anchors {
+                fill: parent
+                margins: 12
+            }
+            text: [service.error, materials.error, materialRuntime ? materialRuntime.error : ""].filter(value => value !== "").join("\n")
+            wrapMode: Text.WordWrap
+            color: "#9b5b51"
+        }
+    }
+}

@@ -1,0 +1,357 @@
+#include "services/MaterialSettings.h"
+#include "services/NoteService.h"
+#include "services/NoteStorage.h"
+#include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QLockFile>
+#include <QSignalSpy>
+#include <QTemporaryDir>
+#include <QtTest>
+class Tests : public QObject
+{
+    Q_OBJECT
+  private slots:
+    void materialPreferencePersists()
+    {
+        QTemporaryDir dir;
+        const auto path = dir.filePath("appearance.json");
+        MaterialSettings settings(path);
+        QCOMPARE(settings.mode(), QString("porcelain"));
+        QVERIFY(!QFile::exists(path));
+        QVERIFY(settings.setMode("frost"));
+        MaterialSettings reopened(path);
+        QCOMPARE(reopened.mode(), QString("frost"));
+        QVERIFY(reopened.setMode("liquid"));
+        MaterialSettings liquid(path);
+        QCOMPARE(liquid.mode(), QString("liquid"));
+        QVERIFY(!liquid.setMode("unknown"));
+        QCOMPARE(liquid.mode(), QString("liquid"));
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        file.write("broken");
+        file.close();
+        MaterialSettings broken(path);
+        QCOMPARE(broken.mode(), QString("porcelain"));
+        QVERIFY(!broken.error().isEmpty());
+        QVERIFY(broken.setMode("porcelain"));
+        QVERIFY(broken.error().isEmpty());
+        MaterialSettings memory;
+        QVERIFY(memory.setMode("liquid"));
+        QCOMPARE(memory.mode(), QString("liquid"));
+        MaterialSettings failure(dir.path());
+        QVERIFY(!failure.setMode("frost"));
+        QCOMPARE(failure.mode(), QString("porcelain"));
+        QVERIFY(!failure.error().isEmpty());
+    }
+    void previewStatePersists()
+    {
+        QTemporaryDir dir;
+        const auto path = dir.filePath("notes.json");
+        NoteService service(path);
+        const auto a = service.create(), b = service.create();
+        const auto updated = service.get(a)["updated"];
+        QVERIFY(service.setPreview(a, true));
+        QCOMPARE(service.get(a)["updated"], updated);
+        QVERIFY(!service.get(b)["preview"].toBool());
+        QVERIFY(!service.setPreview("missing", true));
+        QTRY_VERIFY(!service.dirty());
+        NoteService reopened(path);
+        QVERIFY(reopened.get(a)["preview"].toBool());
+        QVERIFY(!reopened.get(b)["preview"].toBool());
+        QVERIFY(reopened.remove(a));
+        QVERIFY(reopened.restore(a));
+        QVERIFY(reopened.get(a)["preview"].toBool());
+        QVERIFY(reopened.setPreview(a, false));
+        QVERIFY(reopened.flush());
+        NoteService restored(path);
+        QVERIFY(!restored.get(a)["preview"].toBool());
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        auto root = QJsonDocument::fromJson(file.readAll()).object();
+        file.close();
+        auto array = root["notes"].toArray();
+        auto note = array[0].toObject();
+        note.remove("preview");
+        array[0] = note;
+        root["notes"] = array;
+        QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        file.write(QJsonDocument(root).toJson());
+        file.close();
+        NoteService legacy(path);
+        QVERIFY(legacy.writable());
+        QVERIFY(!legacy.get(note["id"].toString())["preview"].toBool());
+        note["preview"] = "invalid";
+        array[0] = note;
+        root["notes"] = array;
+        QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        file.write(QJsonDocument(root).toJson());
+        file.close();
+        NoteService invalid(path);
+        QVERIFY(!invalid.writable());
+        QVERIFY(!invalid.setPreview(a, true));
+    }
+    void repeatedTimers()
+    {
+        QTemporaryDir dir;
+        const auto path = dir.filePath("notes.json");
+        NoteService service(path);
+        const auto id = service.create();
+        QVERIFY(!service.start(id, 1, 0));
+        QVERIFY(!service.start(id, 1, 101));
+        QVERIFY(service.start(id, 1, 3));
+        const auto first =
+            QDateTime::fromMSecsSinceEpoch(service.get(id)["deadline"].toLongLong(), Qt::UTC);
+        QSignalSpy spy(&service, &NoteService::due);
+        service.check(first);
+        QCOMPARE(spy.count(), 1);
+        QCOMPARE(service.get(id)["completedCycles"].toInt(), 1);
+        QVERIFY(!service.get(id)["notified"].toBool());
+        service.check(first);
+        QCOMPARE(spy.count(), 1);
+        NoteService reopened(path);
+        QCOMPARE(reopened.get(id)["totalCycles"].toInt(), 3);
+        QCOMPARE(reopened.get(id)["completedCycles"].toInt(), 1);
+        QSignalSpy replay(&reopened, &NoteService::due);
+        reopened.check(first.addSecs(180));
+        QCOMPARE(replay.count(), 1);
+        QCOMPARE(reopened.get(id)["completedCycles"].toInt(), 3);
+        QVERIFY(reopened.get(id)["notified"].toBool());
+        reopened.check(first.addSecs(240));
+        QCOMPARE(replay.count(), 1);
+        QVERIFY(reopened.stop(id));
+        QVERIFY(reopened.start(id, 5, 2));
+        QCOMPARE(reopened.get(id)["completedCycles"].toInt(), 0);
+    }
+    void oldDataAndInvalidCounts()
+    {
+        QTemporaryDir dir;
+        const auto path = dir.filePath("notes.json");
+        NoteRepository repository(path);
+        QString error;
+        QList<Note> notes{
+            {"old", "title", "body", QDateTime::currentDateTimeUtc(), {}, false, false}};
+        QVERIFY(repository.save(notes, error));
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        auto root = QJsonDocument::fromJson(file.readAll()).object();
+        file.close();
+        root["version"] = 1;
+        QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        file.write(QJsonDocument(root).toJson());
+        file.close();
+        NoteService migrated(path);
+        QCOMPARE(migrated.get("old")["totalCycles"].toInt(), 1);
+        QVERIFY(migrated.start("old", 1, 2));
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        root = QJsonDocument::fromJson(file.readAll()).object();
+        file.close();
+        auto array = root["notes"].toArray();
+        auto note = array[0].toObject();
+        note["totalCycles"] = 1.5;
+        array[0] = note;
+        root["notes"] = array;
+        QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        file.write(QJsonDocument(root).toJson());
+        file.close();
+        NoteService invalid(path);
+        QVERIFY(!invalid.writable());
+    }
+    void permanentDeletion()
+    {
+        QTemporaryDir dir;
+        const auto path = dir.filePath("notes.json");
+        NoteService service(path);
+        const auto active = service.create();
+        QVERIFY(!service.purge(active));
+        QVERIFY(!service.purge("missing"));
+        const auto removed = service.create();
+        QVERIFY(service.edit(removed, "trash title", "trash body"));
+        QVERIFY(service.remove(removed));
+        QVERIFY(service.purge(removed));
+        QVERIFY(service.get(removed).isEmpty());
+        QVERIFY(!service.restore(removed));
+        QVERIFY(!service.get(active).isEmpty());
+        NoteService reopened(path);
+        QVERIFY(reopened.get(removed).isEmpty());
+        QVERIFY(!reopened.get(active).isEmpty());
+    }
+    void failedDeletionRetainsTrash()
+    {
+        QTemporaryDir dir;
+        const auto path = dir.filePath("notes.json");
+        NoteService service(path);
+        const auto id = service.create();
+        QVERIFY(service.edit(id, "keep me", "content"));
+        QVERIFY(service.flush());
+        QVERIFY(service.remove(id));
+        QVERIFY(QFile::remove(path + ".bak"));
+        QVERIFY(QDir().mkdir(path + ".bak"));
+        QVERIFY(!service.purge(id));
+        QVERIFY(!service.error().isEmpty());
+        QCOMPARE(service.get(id)["body"].toString(), "content");
+        QVERIFY(service.get(id)["deleted"].toBool());
+        NoteService reopened(path);
+        QVERIFY(reopened.get(id)["deleted"].toBool());
+        QVERIFY(QDir().rmdir(path + ".bak"));
+        QVERIFY(service.purge(id));
+    }
+    void batchOperations()
+    {
+        QTemporaryDir dir;
+        const auto path = dir.filePath("notes.json");
+        NoteService service(path);
+        const auto a = service.create(), b = service.create(), other = service.create();
+        QVERIFY(!service.applyBatch({a, "missing"}, "remove"));
+        QVERIFY(!service.get(a)["deleted"].toBool());
+        QVERIFY(!service.applyBatch({a, a}, "remove"));
+        QVERIFY(!service.applyBatch({a, b}, "purge"));
+        QVERIFY(service.applyBatch({a, b}, "remove"));
+        QVERIFY(service.get(a)["deleted"].toBool());
+        QVERIFY(service.get(b)["deleted"].toBool());
+        QVERIFY(!service.get(other)["deleted"].toBool());
+        QVERIFY(!service.applyBatch({a, other}, "restore"));
+        QVERIFY(service.get(a)["deleted"].toBool());
+        QVERIFY(service.applyBatch({a, b}, "restore"));
+        QVERIFY(!service.get(a)["deleted"].toBool());
+        QVERIFY(service.applyBatch({a, b}, "remove"));
+        QVERIFY(QFile::remove(path + ".bak"));
+        QVERIFY(QDir().mkdir(path + ".bak"));
+        QVERIFY(!service.applyBatch({a, b}, "purge"));
+        QVERIFY(service.get(a)["deleted"].toBool());
+        QVERIFY(service.get(b)["deleted"].toBool());
+        QVERIFY(QDir().rmdir(path + ".bak"));
+        QVERIFY(service.applyBatch({a, b}, "purge"));
+        NoteService reopened(path);
+        QVERIFY(reopened.get(a).isEmpty());
+        QVERIFY(reopened.get(b).isEmpty());
+        QVERIFY(!reopened.get(other).isEmpty());
+    }
+    void installationDirectoryStorage()
+    {
+        QTemporaryDir dir;
+        const auto oldDir = dir.filePath("legacy"), target = dir.filePath("install/data");
+        QVERIFY(QDir().mkpath(oldDir));
+        const auto oldPath = oldDir + "/notes.json";
+        NoteService old(oldPath);
+        const auto id = old.create();
+        QVERIFY(old.edit(id, "old title", "old body"));
+        QVERIFY(old.flush());
+        QVERIFY(old.start(id, 25, 3));
+        QString error;
+        {
+            QLockFile lock(oldDir + "/app.lock");
+            QVERIFY(lock.tryLock());
+            QVERIFY(!NoteStorage::prepare(target, oldDir, error));
+            QVERIFY(!QFile::exists(target + "/notes.json"));
+        }
+        QVERIFY(NoteStorage::prepare(target, oldDir, error));
+        NoteService migrated(target + "/notes.json");
+        QCOMPARE(migrated.get(id)["body"].toString(), "old body");
+        QCOMPARE(migrated.get(id)["totalCycles"].toInt(), 3);
+        QVERIFY(QFile::exists(target + "/notes.json.bak"));
+        QVERIFY(QFile::exists(oldPath));
+        QVERIFY(migrated.edit(id, "new title", "new body"));
+        QVERIFY(migrated.flush());
+        QVERIFY(NoteStorage::prepare(target, oldDir, error));
+        NoteService reopened(target + "/notes.json");
+        QCOMPARE(reopened.get(id)["body"].toString(), "new body");
+        NoteService unchanged(oldPath);
+        QCOMPARE(unchanged.get(id)["body"].toString(), "old body");
+        const auto fresh = dir.filePath("fresh/data");
+        QVERIFY(NoteStorage::prepare(fresh, dir.filePath("missing"), error));
+        QVERIFY(QFile::exists(fresh + "/notes.json"));
+        NoteService blank(fresh + "/notes.json");
+        QVERIFY(blank.notes().isEmpty());
+    }
+    void corruptMigrationPreservesOriginal()
+    {
+        QTemporaryDir dir;
+        const auto oldDir = dir.filePath("legacy");
+        QVERIFY(QDir().mkpath(oldDir));
+        QFile f(oldDir + "/notes.json");
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write("broken");
+        f.close();
+        QString error;
+        const auto target = dir.filePath("install/data");
+        QVERIFY(!NoteStorage::prepare(target, oldDir, error));
+        QVERIFY(!error.isEmpty());
+        QVERIFY(!QFile::exists(target + "/notes.json"));
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        QCOMPARE(f.readAll(), QByteArray("broken"));
+        QFile blocked(dir.filePath("blocked"));
+        QVERIFY(blocked.open(QIODevice::WriteOnly));
+        blocked.close();
+        QVERIFY(!NoteStorage::prepare(blocked.fileName() + "/data", oldDir, error));
+    }
+    void persistence()
+    {
+        QTemporaryDir dir;
+        auto p = dir.filePath("notes.json");
+        QString id;
+        {
+            NoteService s(p);
+            id = s.create();
+            QVERIFY(s.edit(id, QStringLiteral("中文标题"), "a\nb"));
+            QVERIFY(s.flush());
+            QVERIFY(s.start(id, 25));
+            QVERIFY(s.flush());
+        }
+        NoteService s(p);
+        QCOMPARE(s.get(id)["body"].toString(), "a\nb");
+        QVERIFY(s.get(id)["deadline"].toLongLong() > 0);
+        QVERIFY(QFile::exists(p + ".bak"));
+    }
+    void catchup()
+    {
+        QTemporaryDir d;
+        auto p = d.filePath("notes.json");
+        NoteService s(p);
+        auto id = s.create();
+        QVERIFY(s.start(id, 1));
+        QVERIFY(!s.start(id, 0));
+        QSignalSpy spy(&s, &NoteService::due);
+        s.check(QDateTime::currentDateTimeUtc().addSecs(61));
+        QCOMPARE(spy.count(), 1);
+        s.check(QDateTime::currentDateTimeUtc().addSecs(90));
+        QCOMPARE(spy.count(), 1);
+        NoteService reopened(p);
+        QSignalSpy replay(&reopened, &NoteService::due);
+        reopened.check(QDateTime::currentDateTimeUtc().addSecs(100));
+        QCOMPARE(replay.count(), 0);
+        QVERIFY(reopened.get(id)["notified"].toBool());
+        QVERIFY(reopened.stop(id));
+        QCOMPARE(reopened.get(id)["deadline"].toLongLong(), 0);
+    }
+    void trash()
+    {
+        QTemporaryDir d;
+        NoteService s(d.filePath("notes.json"));
+        auto id = s.create();
+        s.start(id, 1);
+        QVERIFY(s.remove(id));
+        QVERIFY(!s.edit(id, "x", "y"));
+        QVERIFY(s.restore(id));
+        QVERIFY(!s.get(id)["deleted"].toBool());
+        QCOMPARE(s.get(id)["deadline"].toLongLong(), 0);
+    }
+    void corruptProtection()
+    {
+        QTemporaryDir d;
+        auto p = d.filePath("notes.json");
+        QFile f(p);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write("broken");
+        f.close();
+        NoteService s(p);
+        QVERIFY(!s.writable());
+        QVERIFY(s.create().isEmpty());
+        QVERIFY(!s.flush());
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        QCOMPARE(f.readAll(), QByteArray("broken"));
+    }
+};
+QTEST_GUILESS_MAIN(Tests)
+#include "tst_notes.moc"

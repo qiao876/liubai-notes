@@ -1,0 +1,20 @@
+{
+  "scenario": "Windows 10 x64, same demo note, 1180x820 window, sampled five seconds after launch",
+  "before": {
+    "directoryMiB": 169.55,
+    "workingSetMiB": 180.6,
+    "privateCommitMiB": 145.2
+  },
+  "after": {
+    "directoryMiB": 79.94,
+    "workingSetMiB": 110.4,
+    "privateCommitMiB": 66
+  },
+  "notes": "Directory includes one retained previous executable, excluded from installer. Memory figures are a local sample, not a cross-device guarantee.",
+  "glassTheme": {
+    "version": "1.0.3",
+    "workingSetMiB": 113.3,
+    "privateCommitMiB": 68.4,
+    "scenario": "Same demo, five seconds after startup; static glass background"
+  }
+}

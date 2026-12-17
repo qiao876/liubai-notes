@@ -1,0 +1,239 @@
+#include "NoteService.h"
+#include <QSet>
+#include <QUuid>
+namespace
+{
+QVariantMap map(const Note &n)
+{
+    return {{"id", n.id},
+            {"title", n.title},
+            {"body", n.body},
+            {"updated", n.updated.toLocalTime().toString("MM-dd HH:mm")},
+            {"deadline", n.deadline.isValid() ? n.deadline.toMSecsSinceEpoch() : qint64(0)},
+            {"notified", n.notified},
+            {"deleted", n.deleted},
+            {"timerMinutes", n.durationSeconds / 60},
+            {"totalCycles", n.totalCycles},
+            {"completedCycles", n.completedCycles},
+            {"preview", n.preview}};
+}
+} // namespace
+NoteService::NoteService(QString path, bool demo, QObject *parent)
+    : QObject(parent), m_repository(std::move(path)), m_demo(demo)
+{
+    if (!demo)
+        m_readable = m_repository.load(m_notes, m_error);
+    else
+        m_notes.append({"demo-1",
+                        QStringLiteral("给今天留一点空间"),
+                        QStringLiteral("在这里记下想法、会议记录，或者一段还没整理好的灵感。\n\n为"
+                                       "这条笔记开启 25 分钟倒计时，专注完成眼前的一件事。"),
+                        QDateTime::currentDateTimeUtc(),
+                        {},
+                        false,
+                        false});
+    m_save.setSingleShot(true);
+    m_save.setInterval(500);
+    connect(&m_save, &QTimer::timeout, this, &NoteService::flush);
+    m_clock.setInterval(1000);
+    connect(&m_clock, &QTimer::timeout, this,
+            [this]
+            {
+                check(QDateTime::currentDateTimeUtc());
+                emit tick();
+            });
+    m_clock.start();
+}
+QVariantList NoteService::notes() const
+{
+    QVariantList a;
+    for (const auto &n : m_notes)
+        a.append(map(n));
+    return a;
+}
+Note *NoteService::find(const QString &id)
+{
+    for (auto &n : m_notes)
+        if (n.id == id)
+            return &n;
+    return nullptr;
+}
+QVariantMap NoteService::get(const QString &id) const
+{
+    for (const auto &n : m_notes)
+        if (n.id == id)
+            return map(n);
+    return {};
+}
+void NoteService::commit()
+{
+    m_dirty = true;
+    m_save.start();
+    emit changed();
+}
+QString NoteService::create()
+{
+    if (!m_readable)
+        return {};
+    Note n{QUuid::createUuid().toString(),
+           QStringLiteral("新笔记"),
+           {},
+           QDateTime::currentDateTimeUtc(),
+           {},
+           false,
+           false};
+    m_notes.prepend(n);
+    commit();
+    return n.id;
+}
+bool NoteService::edit(const QString &id, const QString &title, const QString &body)
+{
+    auto *n = find(id);
+    if (!m_readable || !n || n->deleted || title.size() > 200 || body.size() > 200000)
+        return false;
+    if (n->title == title && n->body == body)
+        return true;
+    n->title = title;
+    n->body = body;
+    n->updated = QDateTime::currentDateTimeUtc();
+    commit();
+    return true;
+}
+bool NoteService::setPreview(const QString &id, bool preview)
+{
+    auto *note = find(id);
+    if (!m_readable || !note)
+        return false;
+    if (note->preview == preview)
+        return true;
+    note->preview = preview;
+    // View preferences do not change the note's modification date.
+    commit();
+    return true;
+}
+bool NoteService::remove(const QString &id)
+{
+    return applyBatch({id}, "remove");
+}
+bool NoteService::restore(const QString &id)
+{
+    return applyBatch({id}, "restore");
+}
+bool NoteService::purge(const QString &id)
+{
+    return applyBatch({id}, "purge");
+}
+bool NoteService::applyBatch(const QStringList &ids, const QString &operation)
+{
+    if (!m_readable || ids.isEmpty() ||
+        (operation != "remove" && operation != "restore" && operation != "purge"))
+        return false;
+    const QSet<QString> selected(ids.begin(), ids.end());
+    if (selected.size() != ids.size())
+        return false;
+    for (const auto &id : selected)
+    {
+        const auto *note = find(id);
+        if (!note || (operation == "remove" ? note->deleted : !note->deleted))
+            return false;
+    }
+    if (!flush())
+        return false;
+    const auto previous = m_notes;
+    if (operation == "purge")
+    {
+        m_notes.removeIf([&selected](const Note &note) { return selected.contains(note.id); });
+    }
+    else
+    {
+        for (auto &note : m_notes)
+        {
+            if (!selected.contains(note.id))
+                continue;
+            note.deleted = operation == "remove";
+            if (note.deleted)
+            {
+                note.deadline = {};
+                note.notified = false;
+                note.completedCycles = 0;
+            }
+        }
+    }
+    m_dirty = true;
+    if (flush())
+        return true;
+    // All-or-nothing: keep every selected note available if saving fails.
+    m_notes = previous;
+    m_dirty = false;
+    emit changed();
+    return false;
+}
+bool NoteService::start(const QString &id, int minutes, int cycles)
+{
+    auto *n = find(id);
+    if (!m_readable || !n || n->deleted || minutes < 1 || minutes > 10080 || cycles < 1 ||
+        cycles > 100)
+        return false;
+    n->durationSeconds = minutes * 60;
+    n->totalCycles = cycles;
+    n->completedCycles = 0;
+    n->deadline = QDateTime::currentDateTimeUtc().addSecs(n->durationSeconds);
+    n->notified = false;
+    commit();
+    return flush();
+}
+bool NoteService::stop(const QString &id)
+{
+    auto *n = find(id);
+    if (!m_readable || !n)
+        return false;
+    n->deadline = {};
+    n->notified = false;
+    n->completedCycles = 0;
+    commit();
+    return flush();
+}
+bool NoteService::flush()
+{
+    m_save.stop();
+    if (!m_readable)
+        return false;
+    if (!m_dirty)
+        return true;
+    if (m_demo || m_repository.save(m_notes, m_error))
+    {
+        m_dirty = false;
+        m_error.clear();
+        emit changed();
+        return true;
+    }
+    emit changed();
+    return false;
+}
+void NoteService::check(const QDateTime &time)
+{
+    QStringList titles;
+    for (auto &n : m_notes)
+        if (!n.deleted && n.deadline.isValid() && !n.notified && n.deadline <= time)
+        {
+            const int remaining = n.totalCycles - n.completedCycles;
+            const qint64 elapsed =
+                n.durationSeconds > 0 ? 1 + n.deadline.secsTo(time) / n.durationSeconds : 1;
+            const int finished = int(qMin<qint64>(remaining, elapsed));
+            n.completedCycles += finished;
+            n.notified = n.completedCycles >= n.totalCycles;
+            if (!n.notified)
+                n.deadline = n.deadline.addSecs(qint64(finished) * n.durationSeconds);
+            const auto title = n.title.isEmpty() ? QStringLiteral("未命名笔记") : n.title;
+            titles.append(title + QStringLiteral("：已完成 %1/%2 次%3")
+                                      .arg(n.completedCycles)
+                                      .arg(n.totalCycles)
+                                      .arg(n.notified ? QStringLiteral("，计时结束")
+                                                      : QStringLiteral("，继续下一次")));
+        }
+    if (titles.isEmpty())
+        return;
+    commit();
+    flush();
+    emit due(titles.join("、"));
+}

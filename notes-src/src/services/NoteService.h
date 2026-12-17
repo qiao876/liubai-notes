@@ -1,0 +1,46 @@
+#pragma once
+#include "NoteRepository.h"
+#include <QObject>
+#include <QTimer>
+#include <QVariantList>
+class NoteService final : public QObject
+{
+    Q_OBJECT
+    Q_PROPERTY(QVariantList notes READ notes NOTIFY changed)
+    Q_PROPERTY(QString error READ error NOTIFY changed)
+    Q_PROPERTY(bool dirty READ dirty NOTIFY changed)
+    Q_PROPERTY(bool writable READ writable NOTIFY changed)
+    Q_PROPERTY(qint64 now READ now NOTIFY tick)
+  public:
+    explicit NoteService(QString path, bool demo = false, QObject *parent = nullptr);
+    QVariantList notes() const;
+    QString error() const { return m_error; }
+    bool dirty() const { return m_dirty; }
+    bool writable() const { return m_readable; }
+    qint64 now() const { return QDateTime::currentMSecsSinceEpoch(); }
+    Q_INVOKABLE QString create();
+    Q_INVOKABLE QVariantMap get(const QString &id) const;
+    Q_INVOKABLE bool edit(const QString &id, const QString &title, const QString &body);
+    Q_INVOKABLE bool setPreview(const QString &id, bool preview);
+    Q_INVOKABLE bool remove(const QString &id);
+    Q_INVOKABLE bool restore(const QString &id);
+    Q_INVOKABLE bool purge(const QString &id);
+    Q_INVOKABLE bool applyBatch(const QStringList &ids, const QString &operation);
+    Q_INVOKABLE bool start(const QString &id, int minutes, int cycles = 1);
+    Q_INVOKABLE bool stop(const QString &id);
+    Q_INVOKABLE bool flush();
+    void check(const QDateTime &time);
+  signals:
+    void changed();
+    void tick();
+    void due(QString title);
+
+  private:
+    Note *find(const QString &id);
+    void commit();
+    NoteRepository m_repository;
+    QList<Note> m_notes;
+    QTimer m_save, m_clock;
+    bool m_demo, m_readable = true, m_dirty = false;
+    QString m_error;
+};

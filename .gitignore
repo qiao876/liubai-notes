@@ -1,0 +1,27 @@
+# Dependency source and generated build outputs
+/third-party/
+/notes-deps/
+/fluent-build/
+/qt5compat-build/
+/fluent-deps/
+/notes-build/
+/FluentNotes/
+/dist/
+/tools/
+/previews/*
+!/previews/notes-material-porcelain.png
+*.log
+*.user
+.vs/
+.vscode/
+.idea/
+# Personal data and local credentials
+**/data/
+**/notes.json
+**/notes.json.bak
+**/appearance.json
+**/app.lock
+.env
+.env.*
+*.pem
+*.key

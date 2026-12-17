@@ -1,0 +1,11 @@
+#pragma once
+#include <QDateTime>
+#include <QString>
+struct Note
+{
+    QString id, title, body;
+    QDateTime updated, deadline;
+    bool notified = false, deleted = false;
+    int durationSeconds = 0, totalCycles = 1, completedCycles = 0;
+    bool preview = false;
+};

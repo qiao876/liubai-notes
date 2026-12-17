@@ -1,0 +1,2745 @@
+GNU
+13.1.0
+NOASSERTION
+NOASSERTION
+NOASSERTION
+
+==============================
+
+qtbase
+90b845d1+HEAD
+NOASSERTION
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+syncqt
+6.10.1
+LicenseRef-Qt-Commercial OR GPL-3.0-only WITH Qt-GPL-exception-1.0
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+Bootstrap_Attribution_pcre2
+10.47
+LicenseRef-BSD-3-Clause-with-PCRE2-Binary-Like-Packages-Exception
+Copyright (c) 1997-2007 University of Cambridge
+Copyright (c) 2007-2024 Philip Hazel
+Copyright (c) 2010-2024 Zoltan Herczeg
+https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.47/pcre2-10.47.tar.bz2
+
+==============================
+
+Bootstrap_Attribution_pcre2-sljit
+10.47
+BSD-2-Clause
+Copyright Zoltan Herczeg
+https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.47/pcre2-10.47.tar.bz2
+
+==============================
+
+Bootstrap
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+moc
+6.10.1
+LicenseRef-Qt-Commercial OR GPL-3.0-only WITH Qt-GPL-exception-1.0
+Copyright (C) 2013 Olivier Goffart <ogoffart@woboq.com>
+Copyright (C) 2014 Olivier Goffart <ogoffart@woboq.org>
+Copyright (C) 2016 Intel Corporation.
+Copyright (C) 2018 Intel Corporation.
+Copyright (C) 2018 The Qt Company Ltd.
+Copyright (C) 2019 Olivier Goffart <ogoffart@woboq.com>
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+rcc
+6.10.1
+LicenseRef-Qt-Commercial OR GPL-3.0-only WITH Qt-GPL-exception-1.0
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+tracepointgen
+6.10.1
+LicenseRef-Qt-Commercial OR GPL-3.0-only WITH Qt-GPL-exception-1.0
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+tracegen
+6.10.1
+LicenseRef-Qt-Commercial OR GPL-3.0-only WITH Qt-GPL-exception-1.0
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+cmake_automoc_parser
+6.10.1
+LicenseRef-Qt-Commercial OR GPL-3.0-only WITH Qt-GPL-exception-1.0
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+EntryPointPrivate
+6.10.1
+LicenseRef-Qt-Commercial OR BSD-3-Clause
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+BundledPcre2_Attribution_pcre2-sljit
+10.47
+BSD-2-Clause
+Copyright Zoltan Herczeg
+https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.47/pcre2-10.47.tar.bz2
+
+==============================
+
+BundledPcre2
+10.47
+LicenseRef-BSD-3-Clause-with-PCRE2-Binary-Like-Packages-Exception
+Copyright (c) 1997-2007 University of Cambridge
+Copyright (c) 2007-2024 Philip Hazel
+Copyright (c) 2010-2024 Zoltan Herczeg
+https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.47/pcre2-10.47.tar.bz2
+
+==============================
+
+BundledZLIB
+1.3.1
+Zlib
+(C) 1995-2024 Jean-loup Gailly and Mark Adler
+https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz
+
+==============================
+
+ZlibPrivate
+1.3.1
+Zlib
+(C) 1995-2024 Jean-loup Gailly and Mark Adler
+https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz
+
+==============================
+
+Core_Attribution_unicode-character-database
+34
+Unicode-3.0
+Copyright (C) 1991-2022 Unicode, Inc.
+https://www.unicode.org/ucd/
+
+==============================
+
+Core_Attribution_unicode-cldr
+v47
+Unicode-3.0
+Copyright (C) 2004-2025 Unicode, Inc.
+https://cldr.unicode.org/
+
+==============================
+
+Core_Attribution_tlexpected
+41d3e1f48d682992a2230b2a715bca38b848b269
+CC0-1.0
+To the extent possible under law, Sy Brand has waived all copyright and related or neighboring rights to the expected library. This work is published from: United Kingdom.
+https://github.com/TartanLlama/expected/blob/41d3e1f48d682992a2230b2a715bca38b848b269/include/tl/expected.hpp
+
+==============================
+
+Core_Attribution_siphash
+unknown
+CC0-1.0
+Copyright (C) 2012-2014 Jean-Philippe Aumasson
+Copyright (C) 2012-2014 Daniel J. Bernstein <djb@cr.yp.to>
+Copyright (C) 2016 Intel Corporation
+https://raw.githubusercontent.com/veorq/SipHash/adcbf09b1684a718f594faa650ffc56bacdb0777/siphash24.c
+
+==============================
+
+Core_Attribution_blake2
+ed1974ea83433eba7b2d95c5dcd9ac33cb847913
+CC0-1.0 OR Apache-2.0
+Copyright 2012, Samuel Neves <sneves@dei.uc.pt>
+https://github.com/BLAKE2/BLAKE2/tree/ed1974ea83433eba7b2d95c5dcd9ac33cb847913
+
+==============================
+
+Core_Attribution_md4
+unknown
+CC0-1.0
+Written by Alexander Peslyak - better known as Solar Designer <solar@openwall.com> - in 2001, and placed in the public domain. There's absolutely no warranty.
+NOASSERTION
+
+==============================
+
+Core_Attribution_md5
+unknown
+CC0-1.0
+Written by Colin Plumb in 1993, no copyright is claimed. Ian Jackson <ian@chiark.greenend.org.uk>.
+NOASSERTION
+
+==============================
+
+Core_Attribution_sha1
+unknown
+LicenseRef-SHA1-Public-Domain
+Copyright (C) Dominik Reichl <dominik.reichl@t-online.de>
+Copyright (C) 2016 The Qt Company Ltd
+http://www.dominik-reichl.de/projects/csha1/
+
+==============================
+
+Core_Attribution_sha3_endian
+4b9e13ead2c5b5e41ca27c65de4dd69ae0bac228
+BSD-2-Clause
+Copyright (c) 1998-2013, Brian Gladman, Worcester, UK. All rights reserved.
+NOASSERTION
+
+==============================
+
+Core_Attribution_sha3_keccak
+3.2
+CC0-1.0
+Guido Bertoni, Joan Daemen, Michaël Peeters and Gilles Van Assche.
+To the extent possible under law, the implementers have waived all copyright
+and related or neighboring rights to the source code in this file.
+NOASSERTION
+
+==============================
+
+Core_Attribution_rfc6234
+unknown
+BSD-3-Clause
+Copyright (c) 2011 IETF Trust and the persons identified as authors of the code.
+NOASSERTION
+
+==============================
+
+Core_Attribution_tinycbor
+0.6.1
+MIT
+Copyright (C) 2015-2021 Intel Corporation
+https://github.com/intel/tinycbor/archive/v0.6.1/tinycbor-0.6.1.tar.gz
+
+==============================
+
+Core_Attribution_doubleconversion
+3.3.1
+BSD-3-Clause
+Copyright 2006-2012, the V8 project authors
+https://github.com/google/double-conversion/releases/tag/v3.3.1
+
+==============================
+
+Core_Attribution_easing
+unknown
+BSD-3-Clause
+Copyright (c) 2001 Robert Penner
+http://robertpenner.com/easing/
+
+==============================
+
+Core_Attribution_tika-mimetypes
+dbcbb368e0a913e1a74cca61347fd6ce24bc6d7e
+Apache-2.0
+Copyright 2025 The Apache Software Foundation
+https://github.com/apache/tika/blob/dbcbb368e0a913e1a74cca61347fd6ce24bc6d7e/tika-core/src/main/resources/org/apache/tika/mime/tika-mimetypes.xml
+
+==============================
+
+Core
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+BundledLibpng
+1.6.50
+Libpng AND libpng-2.0
+Copyright (c) 1995-2025 The PNG Reference Library Authors
+Copyright (c) 2000-2025 Cosmin Truta
+Copyright (c) 1998-2018 Glenn Randers-Pehrson
+Copyright (c) 1996-1997 Andreas Dilger
+Copyright (c) 1995-1996 Guy Eric Schalnat, Group 42, Inc.
+Copyright (c) 2000-2017 Simon-Pierre Cadieux
+Copyright (c) 2000-2017 Eric S. Raymond
+Copyright (c) 2000-2017 Mans Rullgard
+Copyright (c) 2000-2017 Gilles Vollant
+Copyright (c) 2000-2017 James Yu
+Copyright (c) 2000-2017 Mandar Sahastrabuddhe
+Copyright (c) 1998-2000 Tom Lane
+Copyright (c) 1998-2000 Willem van Schaik
+Copyright (c) 1996-1997 John Bowler
+Copyright (c) 1996-1997 Kevin Bracey
+Copyright (c) 1996-1997 Sam Bushell
+Copyright (c) 1996-1997 Magnus Holmgren
+Copyright (c) 1996-1997 Greg Roelofs
+Copyright (c) 1996-1997 Tom Tanner
+Copyright (c) 1995-1996 Dave Martindale
+Copyright (c) 1995-1996 Paul Schmidt
+Copyright (c) 1995-1996 Tim Wegner
+https://download.sourceforge.net/libpng/libpng-1.6.50.tar.xz
+
+==============================
+
+PngPrivate
+1.6.50
+Libpng AND libpng-2.0
+Copyright (c) 1995-2025 The PNG Reference Library Authors
+Copyright (c) 2000-2025 Cosmin Truta
+Copyright (c) 1998-2018 Glenn Randers-Pehrson
+Copyright (c) 1996-1997 Andreas Dilger
+Copyright (c) 1995-1996 Guy Eric Schalnat, Group 42, Inc.
+Copyright (c) 2000-2017 Simon-Pierre Cadieux
+Copyright (c) 2000-2017 Eric S. Raymond
+Copyright (c) 2000-2017 Mans Rullgard
+Copyright (c) 2000-2017 Gilles Vollant
+Copyright (c) 2000-2017 James Yu
+Copyright (c) 2000-2017 Mandar Sahastrabuddhe
+Copyright (c) 1998-2000 Tom Lane
+Copyright (c) 1998-2000 Willem van Schaik
+Copyright (c) 1996-1997 John Bowler
+Copyright (c) 1996-1997 Kevin Bracey
+Copyright (c) 1996-1997 Sam Bushell
+Copyright (c) 1996-1997 Magnus Holmgren
+Copyright (c) 1996-1997 Greg Roelofs
+Copyright (c) 1996-1997 Tom Tanner
+Copyright (c) 1995-1996 Dave Martindale
+Copyright (c) 1995-1996 Paul Schmidt
+Copyright (c) 1995-1996 Tim Wegner
+https://download.sourceforge.net/libpng/libpng-1.6.50.tar.xz
+
+==============================
+
+BundledLibjpeg16bits
+3.1.2
+IJG AND BSD-3-Clause
+Copyright (C) 2009-2025 D. R. Commander
+Copyright (C) 2015, 2020 Google, Inc.
+Copyright (C) 2019-2020 Arm Limited
+Copyright (C) 2015-2016, 2018 Matthieu Darbois
+Copyright (C) 2011-2016 Siarhei Siamashka
+Copyright (C) 2015 Intel Corporation
+Copyright (C) 2013-2014 Linaro Limited
+Copyright (C) 2013-2014 MIPS Technologies, Inc.
+Copyright (C) 2009, 2012 Pierre Ossman for Cendio AB
+Copyright (C) 2009-2011 Nokia Corporation and/or its subsidiary(-ies)
+Copyright (C) 1999-2006 MIYASAKA Masaru
+Copyright (C) 1999 Ken Murchison
+Copyright (C) 1991-2020 Thomas G. Lane, Guido Vollbeding
+
+https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/3.1.2/libjpeg-turbo-3.1.2.tar.gz
+
+==============================
+
+BundledLibjpeg12bits
+3.1.2
+IJG AND BSD-3-Clause
+Copyright (C) 2009-2025 D. R. Commander
+Copyright (C) 2015, 2020 Google, Inc.
+Copyright (C) 2019-2020 Arm Limited
+Copyright (C) 2015-2016, 2018 Matthieu Darbois
+Copyright (C) 2011-2016 Siarhei Siamashka
+Copyright (C) 2015 Intel Corporation
+Copyright (C) 2013-2014 Linaro Limited
+Copyright (C) 2013-2014 MIPS Technologies, Inc.
+Copyright (C) 2009, 2012 Pierre Ossman for Cendio AB
+Copyright (C) 2009-2011 Nokia Corporation and/or its subsidiary(-ies)
+Copyright (C) 1999-2006 MIYASAKA Masaru
+Copyright (C) 1999 Ken Murchison
+Copyright (C) 1991-2020 Thomas G. Lane, Guido Vollbeding
+
+https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/3.1.2/libjpeg-turbo-3.1.2.tar.gz
+
+==============================
+
+BundledLibjpeg
+3.1.2
+IJG AND BSD-3-Clause
+Copyright (C) 2009-2025 D. R. Commander
+Copyright (C) 2015, 2020 Google, Inc.
+Copyright (C) 2019-2020 Arm Limited
+Copyright (C) 2015-2016, 2018 Matthieu Darbois
+Copyright (C) 2011-2016 Siarhei Siamashka
+Copyright (C) 2015 Intel Corporation
+Copyright (C) 2013-2014 Linaro Limited
+Copyright (C) 2013-2014 MIPS Technologies, Inc.
+Copyright (C) 2009, 2012 Pierre Ossman for Cendio AB
+Copyright (C) 2009-2011 Nokia Corporation and/or its subsidiary(-ies)
+Copyright (C) 1999-2006 MIYASAKA Masaru
+Copyright (C) 1999 Ken Murchison
+Copyright (C) 1991-2020 Thomas G. Lane, Guido Vollbeding
+
+https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/3.1.2/libjpeg-turbo-3.1.2.tar.gz
+
+==============================
+
+JpegPrivate
+3.1.2
+IJG AND BSD-3-Clause
+Copyright (C) 2009-2025 D. R. Commander
+Copyright (C) 2015, 2020 Google, Inc.
+Copyright (C) 2019-2020 Arm Limited
+Copyright (C) 2015-2016, 2018 Matthieu Darbois
+Copyright (C) 2011-2016 Siarhei Siamashka
+Copyright (C) 2015 Intel Corporation
+Copyright (C) 2013-2014 Linaro Limited
+Copyright (C) 2013-2014 MIPS Technologies, Inc.
+Copyright (C) 2009, 2012 Pierre Ossman for Cendio AB
+Copyright (C) 2009-2011 Nokia Corporation and/or its subsidiary(-ies)
+Copyright (C) 1999-2006 MIYASAKA Masaru
+Copyright (C) 1999 Ken Murchison
+Copyright (C) 1991-2020 Thomas G. Lane, Guido Vollbeding
+
+https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/3.1.2/libjpeg-turbo-3.1.2.tar.gz
+
+==============================
+
+BundledFreetype_Attribution_freetype-zlib
+2.14.1
+Zlib
+Copyright (C) 1995-2024 Jean-loup Gailly and Mark Adler
+https://download.savannah.gnu.org/releases/freetype/freetype-2.14.1.tar.gz
+
+==============================
+
+BundledFreetype_Attribution_freetype-bdf
+2.14.1
+MIT
+Copyright (c) 2000 Computing Research Labs, New Mexico State University
+Copyright (c) 2001-2014 Francesco Zappa Nardelli
+https://download.savannah.gnu.org/releases/freetype/freetype-2.14.1.tar.gz
+
+==============================
+
+BundledFreetype_Attribution_freetype-pcf
+2.14.1
+MIT AND MIT-open-group
+Copyright (c) 2001, 2012 David Turner, Robert Wilhelm, and Werner Lemberg
+Copyright (c) 2000-2014 Francesco Zappa Nardelli
+Copyright (c) 1990, 1994, 1998 The Open Group
+https://download.savannah.gnu.org/releases/freetype/freetype-2.14.1.tar.gz
+
+==============================
+
+BundledFreetype
+2.14.1
+FTL OR GPL-2.0-only
+Copyright (c) 2007-2014 Adobe Systems Incorporated
+Copyright (c) 2004-2025 Albert Chin-A-Young
+Copyright (c) 2018-2025 Armin Hasitzka, David Turner, Robert Wilhelm, and Werner Lemberg
+Copyright (c) 2000 Computing Research Labs, New Mexico State University
+Copyright (c) 1996-2025 David Turner, Robert Wilhelm, Dominik Röttsches, and Werner Lemberg
+Copyright (c) 2004-2025 David Turner, Robert Wilhelm, Werner Lemberg and George Williams
+Copyright (c) 2022-2025 David Turner, Robert Wilhelm, Werner Lemberg, and Moazin Khatti
+Copyright (c) 2008-2025 David Turner, Robert Wilhelm, Werner Lemberg, and suzuki toshiya
+Copyright (c) 2003-2025 David Turner, Robert Wilhelm, and Werner Lemberg
+Copyright (c) 2005-2025 David Turner
+Copyright (c) 2007-2025 Derek Clegg and Michael Toftdal
+Copyright (c) 2007 Dmitry Timoshkov for Codeweavers
+Copyright (c) 2001-2015 Francesco Zappa Nardelli
+Copyright (c) 2005, 2007, 2008, 2013 George Williams
+Copyright (c) 2013-2025 Google, Inc. Google Author(s) Behdad Esfahbod and Stuart Gill
+Copyright (c) 2013-2022 Google, Inc.
+Copyright (c) 2003 Huw D M Davies for Codeweavers
+Copyright (c) 2010-2025 Joel Klinghed
+Copyright (c) 1996-2025 Just van Rossum, David Turner, Robert Wilhelm, and Werner Lemberg
+Copyright (c) 2003-2025 Masatake YAMATO and Redhat K.K.
+Copyright (c) 2004-2025 Masatake YAMATO, Redhat K.K, David Turner, Robert Wilhelm, and Werner Lemberg
+Copyright (c) 2019-2025 Nikhil Ramakrishnan, David Turner, Robert Wilhelm, and Werner Lemberg
+Copyright (c) 2009-2025 Oran Agra and Mickey Gabel
+Copyright (c) 2007-2025 Rahul Bhalerao <rahul.bhalerao@redhat.com>
+Copyright (c) 2002-2025 Roberto Alameda
+Copyright (c) 2015-2025 Werner Lemberg
+Copyright (c) 2004-2025 suzuki toshiya, Masatake YAMATO, Red Hat K.K., David Turner, Robert Wilhelm, and Werner Lemberg
+Copyright (c) 2019 nyorain
+Copyright (c) 2022-2025 David Turner, Robert Wilhelm, Werner Lemberg, George Williams, and Dominik Röttsches
+Copyright (C) 2009, 2023  Red Hat, Inc.
+https://download.savannah.gnu.org/releases/freetype/freetype-2.14.1.tar.gz
+
+==============================
+
+FreetypePrivate_Attribution_freetype-zlib
+2.14.1
+Zlib
+Copyright (C) 1995-2024 Jean-loup Gailly and Mark Adler
+https://download.savannah.gnu.org/releases/freetype/freetype-2.14.1.tar.gz
+
+==============================
+
+FreetypePrivate_Attribution_freetype-bdf
+2.14.1
+MIT
+Copyright (c) 2000 Computing Research Labs, New Mexico State University
+Copyright (c) 2001-2014 Francesco Zappa Nardelli
+https://download.savannah.gnu.org/releases/freetype/freetype-2.14.1.tar.gz
+
+==============================
+
+FreetypePrivate_Attribution_freetype-pcf
+2.14.1
+MIT AND MIT-open-group
+Copyright (c) 2001, 2012 David Turner, Robert Wilhelm, and Werner Lemberg
+Copyright (c) 2000-2014 Francesco Zappa Nardelli
+Copyright (c) 1990, 1994, 1998 The Open Group
+https://download.savannah.gnu.org/releases/freetype/freetype-2.14.1.tar.gz
+
+==============================
+
+FreetypePrivate
+2.14.1
+FTL OR GPL-2.0-only
+Copyright (c) 2007-2014 Adobe Systems Incorporated
+Copyright (c) 2004-2025 Albert Chin-A-Young
+Copyright (c) 2018-2025 Armin Hasitzka, David Turner, Robert Wilhelm, and Werner Lemberg
+Copyright (c) 2000 Computing Research Labs, New Mexico State University
+Copyright (c) 1996-2025 David Turner, Robert Wilhelm, Dominik Röttsches, and Werner Lemberg
+Copyright (c) 2004-2025 David Turner, Robert Wilhelm, Werner Lemberg and George Williams
+Copyright (c) 2022-2025 David Turner, Robert Wilhelm, Werner Lemberg, and Moazin Khatti
+Copyright (c) 2008-2025 David Turner, Robert Wilhelm, Werner Lemberg, and suzuki toshiya
+Copyright (c) 2003-2025 David Turner, Robert Wilhelm, and Werner Lemberg
+Copyright (c) 2005-2025 David Turner
+Copyright (c) 2007-2025 Derek Clegg and Michael Toftdal
+Copyright (c) 2007 Dmitry Timoshkov for Codeweavers
+Copyright (c) 2001-2015 Francesco Zappa Nardelli
+Copyright (c) 2005, 2007, 2008, 2013 George Williams
+Copyright (c) 2013-2025 Google, Inc. Google Author(s) Behdad Esfahbod and Stuart Gill
+Copyright (c) 2013-2022 Google, Inc.
+Copyright (c) 2003 Huw D M Davies for Codeweavers
+Copyright (c) 2010-2025 Joel Klinghed
+Copyright (c) 1996-2025 Just van Rossum, David Turner, Robert Wilhelm, and Werner Lemberg
+Copyright (c) 2003-2025 Masatake YAMATO and Redhat K.K.
+Copyright (c) 2004-2025 Masatake YAMATO, Redhat K.K, David Turner, Robert Wilhelm, and Werner Lemberg
+Copyright (c) 2019-2025 Nikhil Ramakrishnan, David Turner, Robert Wilhelm, and Werner Lemberg
+Copyright (c) 2009-2025 Oran Agra and Mickey Gabel
+Copyright (c) 2007-2025 Rahul Bhalerao <rahul.bhalerao@redhat.com>
+Copyright (c) 2002-2025 Roberto Alameda
+Copyright (c) 2015-2025 Werner Lemberg
+Copyright (c) 2004-2025 suzuki toshiya, Masatake YAMATO, Red Hat K.K., David Turner, Robert Wilhelm, and Werner Lemberg
+Copyright (c) 2019 nyorain
+Copyright (c) 2022-2025 David Turner, Robert Wilhelm, Werner Lemberg, George Williams, and Dominik Röttsches
+Copyright (C) 2009, 2023  Red Hat, Inc.
+https://download.savannah.gnu.org/releases/freetype/freetype-2.14.1.tar.gz
+
+==============================
+
+BundledHarfbuzz
+12.2.0
+MIT
+Copyright © 2010-2022  Google, Inc.
+Copyright © 2015-2020  Ebrahim Byagowi
+Copyright © 2019,2020  Facebook, Inc.
+Copyright © 2012,2015  Mozilla Foundation
+Copyright © 2011  Codethink Limited
+Copyright © 2008,2010  Nokia Corporation and/or its subsidiary(-ies)
+Copyright © 2009  Keith Stribley
+Copyright © 2011  Martin Hosken and SIL International
+Copyright © 2007  Chris Wilson
+Copyright © 2005,2006,2020,2021,2022,2023  Behdad Esfahbod
+Copyright © 2004,2007,2008,2009,2010,2013,2021,2022,2023  Red Hat, Inc.
+Copyright © 1998-2005  David Turner and Werner Lemberg
+Copyright © 2016  Igalia S.L.
+Copyright © 2022  Matthias Clasen
+Copyright © 2018,2021  Khaled Hosny
+Copyright © 2018,2019,2020  Adobe, Inc
+Copyright © 2013-2015  Alexei Podtelezhnikov
+https://github.com/harfbuzz/harfbuzz/releases/tag/12.2.0
+
+==============================
+
+HarfbuzzPrivate
+12.2.0
+MIT
+Copyright © 2010-2022  Google, Inc.
+Copyright © 2015-2020  Ebrahim Byagowi
+Copyright © 2019,2020  Facebook, Inc.
+Copyright © 2012,2015  Mozilla Foundation
+Copyright © 2011  Codethink Limited
+Copyright © 2008,2010  Nokia Corporation and/or its subsidiary(-ies)
+Copyright © 2009  Keith Stribley
+Copyright © 2011  Martin Hosken and SIL International
+Copyright © 2007  Chris Wilson
+Copyright © 2005,2006,2020,2021,2022,2023  Behdad Esfahbod
+Copyright © 2004,2007,2008,2009,2010,2013,2021,2022,2023  Red Hat, Inc.
+Copyright © 1998-2005  David Turner and Werner Lemberg
+Copyright © 2016  Igalia S.L.
+Copyright © 2022  Matthias Clasen
+Copyright © 2018,2021  Khaled Hosny
+Copyright © 2018,2019,2020  Adobe, Inc
+Copyright © 2013-2015  Alexei Podtelezhnikov
+https://github.com/harfbuzz/harfbuzz/releases/tag/12.2.0
+
+==============================
+
+Concurrent
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+Sql
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+Network_Attribution_zlib
+1.3.1
+Zlib
+(C) 1995-2024 Jean-loup Gailly and Mark Adler
+https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz
+
+==============================
+
+Network_Attribution_psl-data
+2025-06-16_09-45-02_UTC
+MPL-2.0
+The list was originally provided by Jo Hermans <jo.hermans@gmail.com>.
+It is now maintained on github (https://github.com/publicsuffix/list).
+https://publicsuffix.org/list/public_suffix_list.dat
+
+==============================
+
+Network_Attribution_libpsl
+664f3dc85259ec65e30248a61fa1c45b7b0e4c3f
+BSD-3-Clause
+Copyright 2014-2016 The Chromium Authors. All rights reserved.
+https://github.com/rockdaboot/libpsl
+
+==============================
+
+Network
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+Xml
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+DBus_Attribution_libdbus-1-headers
+dbus-1.13.12
+AFL-2.1 OR GPL-2.0-or-later
+Copyright (C) 2002, 2003 CodeFactory AB
+Copyright (C) 2004, 2005 Red Hat, Inc.
+https://www.freedesktop.org/wiki/Software/dbus/
+
+==============================
+
+DBus
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+uic
+6.10.1
+LicenseRef-Qt-Commercial OR GPL-3.0-only WITH Qt-GPL-exception-1.0
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+qdbuscpp2xml
+6.10.1
+LicenseRef-Qt-Commercial OR GPL-3.0-only WITH Qt-GPL-exception-1.0
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+qdbusxml2cpp
+6.10.1
+LicenseRef-Qt-Commercial OR GPL-3.0-only WITH Qt-GPL-exception-1.0
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+qlalr
+6.10.1
+LicenseRef-Qt-Commercial OR GPL-3.0-only WITH Qt-GPL-exception-1.0
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+qvkgen
+6.10.1
+LicenseRef-Qt-Commercial OR GPL-3.0-only WITH Qt-GPL-exception-1.0
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+qtpaths
+6.10.1
+LicenseRef-Qt-Commercial OR GPL-3.0-only WITH Qt-GPL-exception-1.0
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+androiddeployqt
+6.10.1
+LicenseRef-Qt-Commercial OR GPL-3.0-only WITH Qt-GPL-exception-1.0
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+androidtestrunner
+6.10.1
+LicenseRef-Qt-Commercial OR GPL-3.0-only WITH Qt-GPL-exception-1.0
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+windeployqt
+6.10.1
+LicenseRef-Qt-Commercial OR GPL-3.0-only WITH Qt-GPL-exception-1.0
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+Gui_Attribution_rhi-miniengine-d3d12-mipmap
+0aa79bad78992da0b6a8279ddb9002c1753cb849
+MIT
+Copyright (c) 2015 Microsoft
+https://github.com/microsoft/DirectX-Graphics-Samples
+
+==============================
+
+Gui_Attribution_opengl-headers
+Revision 27684
+MIT
+Copyright (c) 2013-2014 The Khronos Group Inc.
+https://www.khronos.org/
+
+==============================
+
+Gui_Attribution_opengl-es2-headers
+Revision 27673
+MIT
+Copyright (c) 2013-2014 The Khronos Group Inc.
+https://www.khronos.org/
+
+==============================
+
+Gui_Attribution_grayraster
+unknown
+FTL OR GPL-2.0-only
+Copyright 2000-2016 by David Turner, Robert Wilhelm, and Werner Lemberg.
+http://www.freetype.org
+
+==============================
+
+Gui_Attribution_smooth-scaling-algorithm
+unknown
+BSD-2-Clause AND Imlib2
+Copyright (C) 2004, 2005 Daniel M. Duley.
+(C) Carsten Haitzler and various contributors.
+(C) Willem Monsuwe <willem@stack.nl>
+NOASSERTION
+
+==============================
+
+Gui_Attribution_xserverhelper
+unknown
+X11 AND HPND
+Copyright (c) 1987, 1988 X Consortium
+Copyright 1987, 1988 by Digital Equipment Corporation, Maynard, Massachusetts.
+https://www.x.org/
+
+==============================
+
+Gui_Attribution_aglfn
+1.7
+BSD-3-Clause
+Copyright 2002, 2003, 2005, 2006, 2008, 2010, 2015 Adobe Systems
+https://github.com/adobe-type-tools/agl-aglfn
+
+==============================
+
+Gui_Attribution_vulkanmemoryallocator
+3.2.1
+MIT
+Copyright (c) 2017-2025 Advanced Micro Devices, Inc. All rights reserved.
+https://github.com/GPUOpen-LibrariesAndSDKs/VulkanMemoryAllocator
+
+==============================
+
+Gui_Attribution_webgradients
+unknown
+MIT
+Copyright (c) 2017 itmeo
+https://webgradients.com/
+
+==============================
+
+Gui_Attribution_icc-srgb-color-profile
+unknown
+LicenseRef-ICC-License
+Copyright International Color Consortium, 2015
+http://www.color.org/
+
+==============================
+
+Gui_Attribution_d3d12memoryallocator
+f128d39b7a95b4235bd228d231646278dc6c24b2
+MIT
+Copyright (c) 2019-2022 Advanced Micro Devices, Inc. All rights reserved.
+https://github.com/GPUOpen-LibrariesAndSDKs/D3D12MemoryAllocator
+
+==============================
+
+Gui_Attribution_md4c
+0.5.2
+MIT
+Copyright © 2016-2024 Martin Mitáš
+https://github.com/mity/md4c/releases/tag/release-0.5.2
+
+==============================
+
+Gui_Attribution_zlib
+1.3.1
+Zlib
+(C) 1995-2024 Jean-loup Gailly and Mark Adler
+https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz
+
+==============================
+
+Gui_Attribution_vulkan-xml-spec
+1.4.308
+Apache-2.0 OR MIT
+Copyright (c) 2015-2025 The Khronos Group Inc.
+https://www.khronos.org/
+
+==============================
+
+Gui
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+ExampleIconsPrivate
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+ExamplesAssetDownloaderPrivate
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+OpenGL
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+Widgets
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+OpenGLWidgets
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+DeviceDiscoverySupportPrivate
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+FbSupportPrivate
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+TestInternalsPrivate_Attribution_cmake-runcmake-test-modules
+3.31.5
+BSD-3-Clause
+Copyright © 2000-2024 Kitware, Inc. and Contributors
+https://cmake.org/
+
+==============================
+
+TestInternalsPrivate
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+Test_Attribution_catch2
+2.13.10
+BSL-1.0
+Copyright (c) 2022 Two Blue Cubes Ltd. All rights reserved.
+https://github.com/catchorg/Catch2
+
+==============================
+
+Test_Attribution_cycle
+3.3.10
+MIT
+Copyright (c) 2003, 2007-14 Matteo Frigo
+Copyright (c) 2003, 2007-14 Massachusetts Institute of Technology
+http://fftw.org/
+
+==============================
+
+Test_Attribution_linuxperf
+6.13
+GPL-2.0-only WITH Linux-syscall-note
+Copyright (C) 2008-2009, Thomas Gleixner <tglx@linutronix.de>
+Copyright (C) 2008-2011, Red Hat, Inc., Ingo Molnar
+Copyright (C) 2008-2011, Red Hat, Inc., Peter Zijlstra
+https://www.kernel.org
+
+==============================
+
+Test_Attribution_valgrind
+3.25.1
+BSD-4-Clause
+Copyright (C) 2000-2017 Julian Seward
+Copyright (C) 2003-2017 Josef Weidendorfer.
+http://valgrind.org/
+
+==============================
+
+Test
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+PrintSupport
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+QPSQLDriverPlugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+QODBCDriverPlugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+QOCIDriverPlugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+QSQLiteDriverPlugin_Attribution_sqlite
+3.51.0
+blessing
+The authors disclaim copyright to the source code. However, a license can be obtained if needed.
+https://www.sqlite.org/2025/sqlite-amalgamation-3510000.zip
+
+==============================
+
+QSQLiteDriverPlugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+QIBaseDriverPlugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+QMimerSQLDriverPlugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+QMinimalIntegrationPlugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+QOffscreenIntegrationPlugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+QWindowsIntegrationPlugin_Attribution_wintab
+unknown
+LicenseRef-Lcs-Telegraphics
+Copyright 1991-1998 by LCS/Telegraphics.
+NOASSERTION
+
+==============================
+
+QWindowsIntegrationPlugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+QWindowsDirect2DIntegrationPlugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+QICOPlugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+QJpegPlugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+QGifPlugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+QTuioTouchPlugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+QModernWindowsStylePlugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+QNLMNIPlugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+QTlsBackendOpenSSLPlugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+QSchannelBackendPlugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+QTlsBackendCertOnlyPlugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+QtLibraryInfo
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+qmake
+6.10.1
+LicenseRef-Qt-Commercial OR GPL-3.0-only WITH Qt-GPL-exception-1.0
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+GlobalConfig
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+GlobalConfigPrivate
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+Platform_Attribution_extra-cmake-modules
+5.84.0
+BSD-3-Clause
+Copyright © 2011-2018 The KDE community
+https://api.kde.org/ecm/
+
+==============================
+
+Platform_Attribution_kwin
+5.13.4
+BSD-3-Clause
+Copyright 2014 Alex Merry <alex.merry@kde.org>
+Copyright 2014 Martin Gräßlin <mgraesslin@kde.org>
+Copyright (c) 2006,2007 Laurent Montel, <montel@kde.org>
+https://www.kde.org/
+
+==============================
+
+Platform
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+PlatformCommonInternal
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+PlatformModuleInternal
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+PlatformPluginInternal
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+PlatformAppInternal
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+PlatformToolInternal
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+PlatformExampleInternal
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtbase.git@90b845d15ffb97693dba527385db83510ebd121a
+
+==============================
+
+WrapRt
+unknown
+NOASSERTION
+NOASSERTION
+NOASSERTION
+
+==============================
+
+WrapAtomic
+unknown
+NOASSERTION
+NOASSERTION
+NOASSERTION
+
+==============================
+
+PostgreSQL
+unknown
+NOASSERTION
+NOASSERTION
+NOASSERTION
+
+==============================
+
+ODBC
+unknown
+NOASSERTION
+NOASSERTION
+NOASSERTION
+
+==============================
+
+Oracle
+unknown
+NOASSERTION
+NOASSERTION
+https://www.oracle.com
+
+==============================
+
+Interbase
+unknown
+NOASSERTION
+NOASSERTION
+https://www.embarcadero.com/products/interbase
+
+==============================
+
+Mimer
+unknown
+NOASSERTION
+NOASSERTION
+NOASSERTION
+
+==============================
+
+LicenseRef-BSD-3-Clause-with-PCRE2-Binary-Like-Packages-Exception
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+    1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+    2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+    3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+EXEMPTION FOR BINARY LIBRARY-LIKE PACKAGES
+------------------------------------------
+
+The second condition in the BSD licence (covering binary redistributions) does not apply all the way down a chain of software. If binary package A includes PCRE2, it must respect the condition, but if package B is software that includes package A, the condition is not imposed on package B unless it uses PCRE2 independently.
+
+
+==============================
+
+LicenseRef-ICC-License
+For the file sRGB2014.icc:
+
+Copyright International Color Consortium, 2015
+
+This profile is made available by the International Color Consortium, and may be copied,
+distributed, embedded, made, used, and sold without restriction. Altered versions of this
+profile shall have the original identification and copyright information removed and
+shall not be misrepresented as the original profile.
+
+(original source location: http://www.color.org/srgbprofiles.xalter)
+
+
+==============================
+
+LicenseRef-Lcs-Telegraphics
+The text and information contained in this file may be freely used,
+copied, or distributed without compensation or licensing restrictions.
+
+
+==============================
+
+LicenseRef-Qt-Commercial
+Licensees holding valid commercial Qt licenses may use this software in
+accordance with the the terms contained in a written agreement between
+you and The Qt Company. Alternatively, the terms and conditions that were
+accepted by the licensee when buying and/or downloading the
+software do apply.
+
+For the latest licensing terms and conditions, see https://www.qt.io/terms-conditions.
+For further information use the contact form at https://www.qt.io/contact-us.
+
+
+==============================
+
+LicenseRef-SHA1-Public-Domain
+100% free public domain implementation of the SHA-1 algorithm
+by Dominik Reichl <dominik.reichl@t-online.de>
+Web: http://www.dominik-reichl.de/
+
+
+==============================
+
+GNU
+13.1.0
+NOASSERTION
+NOASSERTION
+NOASSERTION
+
+==============================
+
+qtdeclarative
+22fb5e73+HEAD
+NOASSERTION
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QmlToolingSettingsPrivate
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QmlTypeRegistrarPrivate
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QmlIntegration
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+Qml_Attribution_masm
+unknown
+BSD-2-Clause
+Copyright (C) 2003-2018 Apple Inc. All rights reserved.
+Copyright (C) 2007 Justin Haygood (jhaygood@reaktix.com)
+Copyright (C) 2007-2009 Torch Mobile, Inc. All rights reserved. (http://www.torchmobile.com/)
+Copyright (C) 2009, 2010 University of Szeged
+Copyright (C) 2009-2011 STMicroelectronics. All rights reserved.
+Copyright (C) 2010 MIPS Technologies, Inc. All rights reserved.
+Copyright (C) 2010 Peter Varga (pvarga@inf.u-szeged.hu), University of Szeged
+Copyright (C) 2010 MIPS Technologies, Inc. All rights reserved.
+Copyright (C) 2010, 2011 Research In Motion Limited. All rights reserved.
+Copyright (C) 2011 Google Inc. All rights reserved.
+Copyright (C) 2013 Samsung Electronics. All rights reserved.
+Copyright (C) 2015 Cisco Systems, Inc. All rights reserved.
+Copyright (c) 2002-2009 Vivek Thampi
+https://trac.webkit.org/wiki/JavaScriptCore
+
+==============================
+
+Qml
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QmlModels
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+modelsplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QmlCore
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qtqmlcoreplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QmlNetwork
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QmlNetworkplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QmlWorkerScript
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+workerscriptplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QmlMeta
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qmlplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QmlLocalStorage
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qmllocalstorageplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QmlXmlListModel
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qmlxmllistmodelplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+quickwindow
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+Quick
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qtquick2plugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QuickLayouts_Attribution_yoga
+2.0.1
+MIT
+Copyright (c) Facebook, Inc. and its affiliates.
+Copyright (c) Meta Platforms, Inc. and affiliates.
+https://github.com/facebook/yoga/tree/v2.0.1
+
+==============================
+
+QuickLayouts
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qquicklayoutsplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QuickTest
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QuickTestplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QuickTestUtilsPrivate
+6.10.1
+LicenseRef-Qt-Commercial OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QuickParticlesPrivate
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+particlesplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QuickEffects
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+effectsplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QuickShapesDesignHelpersPrivate
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qtquickshapesdesignhelpersplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QuickShapesPrivate
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qmlshapesplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QuickVectorImageGeneratorPrivate
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QuickVectorImage
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qquickvectorimageplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QuickVectorImageHelpers
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qquickvectorimagehelpersplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QuickWidgets
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QuickTemplates2
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qtquicktemplates2plugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QuickControls2Impl
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qtquickcontrols2implplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QuickControls2BasicStyleImpl
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qtquickcontrols2basicstyleimplplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QuickControls2Basic
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qtquickcontrols2basicstyleplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QuickControls2FusionStyleImpl
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qtquickcontrols2fusionstyleimplplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QuickControls2Fusion
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qtquickcontrols2fusionstyleplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QuickControls2ImagineStyleImpl
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qtquickcontrols2imaginestyleimplplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QuickControls2Imagine
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qtquickcontrols2imaginestyleplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QuickControls2MaterialStyleImpl
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qtquickcontrols2materialstyleimplplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QuickControls2Material_Attribution_shadow_angular_material
+unknown
+MIT
+Copyright (c) 2014-2016 Google, Inc
+https://angularjs.org/
+
+==============================
+
+QuickControls2Material
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qtquickcontrols2materialstyleplugin_Attribution_shadow_angular_material
+unknown
+MIT
+Copyright (c) 2014-2016 Google, Inc
+https://angularjs.org/
+
+==============================
+
+qtquickcontrols2materialstyleplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QuickControls2UniversalStyleImpl
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qtquickcontrols2universalstyleimplplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QuickControls2Universal
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qtquickcontrols2universalstyleplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QuickControls2FluentWinUI3StyleImpl
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qtquickcontrols2fluentwinui3styleimplplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qtquickcontrols2fluentwinui3styleplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QuickControls2WindowsStyleImpl
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qtquickcontrols2windowsstyleimplplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qtquickcontrols2windowsstyleplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QuickControls2
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qtquickcontrols2plugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QuickDialogs2Utils
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QuickDialogs2QuickImpl
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qtquickdialogs2quickimplplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QuickDialogs2
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qtquickdialogsplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qtquickcontrols2nativestyleplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QuickControlsTestUtilsPrivate
+6.10.1
+LicenseRef-Qt-Commercial OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QuickControlsTestUtilsPrivateplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+LabsSynchronizer
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+LabsSynchronizerplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+LabsSettings
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qmlsettingsplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+LabsQmlModels
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+labsmodelsplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+LabsFolderListModel
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qmlfolderlistmodelplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+LabsAnimation
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+labsanimationplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+LabsPlatform
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+LabsPlatformplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+LabsWavefrontMesh
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qmlwavefrontmeshplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+LabsSharedImage
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+sharedimageplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QmlAssetDownloader
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QmlAssetDownloaderplugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QmlCompiler
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QmlDomPrivate
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QmlFormatPrivate
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qmlaotstats
+6.10.1
+LicenseRef-Qt-Commercial OR GPL-3.0-only WITH Qt-GPL-exception-1.0
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qmlcachegen
+6.10.1
+LicenseRef-Qt-Commercial OR GPL-3.0-only WITH Qt-GPL-exception-1.0
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QmlLSPrivate
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+PacketProtocolPrivate
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QQmlNativeDebugConnectorFactoryPlugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QDebugMessageServiceFactoryPlugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QQmlProfilerServiceFactoryPlugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QQmlDebuggerServiceFactoryPlugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QQmlNativeDebugServiceFactoryPlugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QQmlDebugServerFactoryPlugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QTcpServerConnectionFactoryPlugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QLocalClientConnectionFactoryPlugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QQmlInspectorServiceFactoryPlugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QQuickProfilerAdapterFactoryPlugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QQmlPreviewServiceFactoryPlugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QmlLintQuickPlugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QmlLintQdsPlugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QmlLSQuickPlugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+quicktooling
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+QmlDebugPrivate
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qmldom
+6.10.1
+LicenseRef-Qt-Commercial OR GPL-3.0-only WITH Qt-GPL-exception-1.0
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qmllint
+6.10.1
+LicenseRef-Qt-Commercial OR GPL-3.0-only WITH Qt-GPL-exception-1.0
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qmltc
+6.10.1
+LicenseRef-Qt-Commercial OR GPL-3.0-only WITH Qt-GPL-exception-1.0
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qmltyperegistrar
+6.10.1
+LicenseRef-Qt-Commercial OR GPL-3.0-only WITH Qt-GPL-exception-1.0
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qmljsrootgen
+6.10.1
+LicenseRef-Qt-Commercial OR GPL-3.0-only WITH Qt-GPL-exception-1.0
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qmlformat
+6.10.1
+LicenseRef-Qt-Commercial OR GPL-3.0-only WITH Qt-GPL-exception-1.0
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qmlimportscanner
+6.10.1
+LicenseRef-Qt-Commercial OR GPL-3.0-only WITH Qt-GPL-exception-1.0
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qmlls
+6.10.1
+LicenseRef-Qt-Commercial OR GPL-3.0-only WITH Qt-GPL-exception-1.0
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qml_tool
+6.10.1
+LicenseRef-Qt-Commercial OR GPL-3.0-only WITH Qt-GPL-exception-1.0
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qmlprofiler
+6.10.1
+LicenseRef-Qt-Commercial OR GPL-3.0-only WITH Qt-GPL-exception-1.0
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qmlpreview
+6.10.1
+LicenseRef-Qt-Commercial OR GPL-3.0-only WITH Qt-GPL-exception-1.0
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qmlscene
+6.10.1
+LicenseRef-Qt-Commercial OR GPL-3.0-only WITH Qt-GPL-exception-1.0
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qmltime
+6.10.1
+LicenseRef-Qt-Commercial OR GPL-3.0-only WITH Qt-GPL-exception-1.0
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qmlplugindump
+6.10.1
+LicenseRef-Qt-Commercial OR GPL-3.0-only WITH Qt-GPL-exception-1.0
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qmltestrunner
+6.10.1
+LicenseRef-Qt-Commercial OR GPL-3.0-only WITH Qt-GPL-exception-1.0
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+qmleasing
+6.10.1
+LicenseRef-Qt-Commercial OR GPL-3.0-only WITH Qt-GPL-exception-1.0
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+svgtoqml
+6.10.1
+LicenseRef-Qt-Commercial OR GPL-3.0-only WITH Qt-GPL-exception-1.0
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtdeclarative.git@22fb5e739a2ea700448b22d34ade0d5c1927cb48
+
+==============================
+
+LicenseRef-Qt-Commercial
+Licensees holding valid commercial Qt licenses may use this software in
+accordance with the the terms contained in a written agreement between
+you and The Qt Company. Alternatively, the terms and conditions that were
+accepted by the licensee when buying and/or downloading the
+software do apply.
+
+For the latest licensing terms and conditions, see https://www.qt.io/terms-conditions.
+For further information use the contact form at https://www.qt.io/contact-us.
+
+
+==============================
+
+GNU
+13.1.0
+NOASSERTION
+NOASSERTION
+NOASSERTION
+
+==============================
+
+qtshadertools
+6.10.1
+NOASSERTION
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtshadertools.git
+
+==============================
+
+BundledGlslang_Spirv
+15.1.0
+BSD-3-Clause AND LicenseRef-MIT-Khronos-old AND Apache-2.0 AND GPL-3.0-or-later WITH Bison-exception-2.2 AND AML-glslang
+Copyright (c) 2017, 2019 ARM Limited
+Copyright (c) 2002-2005 3 Dlabs Inc. Ltd.
+Copyright (c) 1984, 1989-1990, 2000-2015 Free Software Foundation, Inc.
+Copyright (c) 2014-2018 Google, Inc.
+Copyright (c) 2002 NVIDIA Corporation
+Copyright (c) 2002-2010 The ANGLE Project
+Copyright (c) 2014-2019 The Khronos Group Inc.
+https://github.com/KhronosGroup/glslang
+
+==============================
+
+BundledGlslang_Osdependent
+15.1.0
+BSD-3-Clause AND LicenseRef-MIT-Khronos-old AND Apache-2.0 AND GPL-3.0-or-later WITH Bison-exception-2.2 AND AML-glslang
+Copyright (c) 2017, 2019 ARM Limited
+Copyright (c) 2002-2005 3 Dlabs Inc. Ltd.
+Copyright (c) 1984, 1989-1990, 2000-2015 Free Software Foundation, Inc.
+Copyright (c) 2014-2018 Google, Inc.
+Copyright (c) 2002 NVIDIA Corporation
+Copyright (c) 2002-2010 The ANGLE Project
+Copyright (c) 2014-2019 The Khronos Group Inc.
+https://github.com/KhronosGroup/glslang
+
+==============================
+
+BundledGlslang_Glslang
+15.1.0
+BSD-3-Clause AND LicenseRef-MIT-Khronos-old AND Apache-2.0 AND GPL-3.0-or-later WITH Bison-exception-2.2 AND AML-glslang
+Copyright (c) 2017, 2019 ARM Limited
+Copyright (c) 2002-2005 3 Dlabs Inc. Ltd.
+Copyright (c) 1984, 1989-1990, 2000-2015 Free Software Foundation, Inc.
+Copyright (c) 2014-2018 Google, Inc.
+Copyright (c) 2002 NVIDIA Corporation
+Copyright (c) 2002-2010 The ANGLE Project
+Copyright (c) 2014-2019 The Khronos Group Inc.
+https://github.com/KhronosGroup/glslang
+
+==============================
+
+BundledSpirv_Cross
+ebe2aa0cd80f5eb5cd8a605da604cacf72205f3b
+Apache-2.0 AND LicenseRef-MIT-Khronos-old
+Copyright 2015-2020 Arm Limited
+Copyright (c) 2014-2019 The Khronos Group Inc.
+Copyright 2019-2020 Hans-Kristian Arntzen
+Copyright 2016-2020 Robert Konrad
+Copyright 2016-2020 The Brenwill Workshop Ltd.
+Copyright 2018-2020 Bradley Austin Davis
+
+https://github.com/KhronosGroup/SPIRV-Cross
+
+==============================
+
+ShaderTools
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtshadertools.git
+
+==============================
+
+qsb
+6.10.1
+LicenseRef-Qt-Commercial OR GPL-3.0-only WITH Qt-GPL-exception-1.0
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtshadertools.git
+
+==============================
+
+LicenseRef-MIT-Khronos-old
+Copyright (c) 2014-2020 The Khronos Group Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and/or associated documentation files (the "Materials"),
+to deal in the Materials without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Materials, and to permit persons to whom the
+Materials are furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Materials.
+
+MODIFICATIONS TO THIS FILE MAY MEAN IT NO LONGER ACCURATELY REFLECTS KHRONOS
+STANDARDS. THE UNMODIFIED, NORMATIVE VERSIONS OF KHRONOS SPECIFICATIONS AND
+HEADER INFORMATION ARE LOCATED AT https://www.khronos.org/registry/
+
+THE MATERIALS ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM,OUT OF OR IN CONNECTION WITH THE MATERIALS OR THE USE OR OTHER DEALINGS
+IN THE MATERIALS.
+
+
+==============================
+
+LicenseRef-Qt-Commercial
+Licensees holding valid commercial Qt licenses may use this software in
+accordance with the the terms contained in a written agreement between
+you and The Qt Company. Alternatively, the terms and conditions that were
+accepted by the licensee when buying and/or downloading the
+software do apply.
+
+For the latest licensing terms and conditions, see https://www.qt.io/terms-conditions.
+For further information use the contact form at https://www.qt.io/contact-us.
+
+
+==============================
+
+GNU
+13.1.0
+NOASSERTION
+NOASSERTION
+NOASSERTION
+
+==============================
+
+qtsvg
+4b1a183+HEAD
+NOASSERTION
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtsvg.git@4b1a183d3592f497bc3fd3a2c7130f228175b899
+
+==============================
+
+Svg_Attribution_xsvg
+unknown
+HPND-sell-variant
+Copyright 2002 USC/Information Sciences Institute
+NOASSERTION
+
+==============================
+
+Svg
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtsvg.git@4b1a183d3592f497bc3fd3a2c7130f228175b899
+
+==============================
+
+QSvgIconPlugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtsvg.git@4b1a183d3592f497bc3fd3a2c7130f228175b899
+
+==============================
+
+QSvgPlugin
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtsvg.git@4b1a183d3592f497bc3fd3a2c7130f228175b899
+
+==============================
+
+SvgWidgets
+6.10.1
+LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
+Copyright (C) The Qt Company Ltd. and other contributors.
+git://code.qt.io/qt/qtsvg.git@4b1a183d3592f497bc3fd3a2c7130f228175b899
+
+==============================
+
+LicenseRef-Qt-Commercial
+Licensees holding valid commercial Qt licenses may use this software in
+accordance with the the terms contained in a written agreement between
+you and The Qt Company. Alternatively, the terms and conditions that were
+accepted by the licensee when buying and/or downloading the
+software do apply.
+
+For the latest licensing terms and conditions, see https://www.qt.io/terms-conditions.
+For further information use the contact form at https://www.qt.io/contact-us.
+
