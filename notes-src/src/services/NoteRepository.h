@@ -6,7 +6,13 @@ class NoteRepository
   public:
     explicit NoteRepository(QString path) : m_path(std::move(path)) {}
     bool load(QList<Note> &notes, QString &error) const;
-    bool save(const QList<Note> &notes, QString &error) const;
+    bool copyValidatedTo(const QString &destination, QString &error) const;
+    enum class Backup
+    {
+        Previous,
+        AfterPurge
+    };
+    bool save(const QList<Note> &notes, QString &error, Backup backup = Backup::Previous) const;
 
   private:
     QString m_path;

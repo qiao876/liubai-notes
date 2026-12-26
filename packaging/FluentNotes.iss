@@ -9,6 +9,8 @@ AppId={{C644A9CE-E123-4807-A137-114085BF064F}
 #endif
 AppName=留白笔记
 AppVersion={#AppVersion}
+VersionInfoVersion={#AppVersion}.0
+VersionInfoTextVersion={#AppVersion}
 AppVerName=留白笔记 {#AppVersion}
 DefaultDirName={localappdata}\Programs\FluentNotes
 DefaultGroupName=留白笔记

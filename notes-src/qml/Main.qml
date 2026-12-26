@@ -47,7 +47,7 @@ ApplicationWindow {
     font.family: "Microsoft YaHei UI"
     font.pixelSize: 14
     onClosing: function (event) {
-        if (!service.flush()) {
+        if (!service.flushForExit()) {
             event.accepted = false;
             return;
         }
@@ -63,15 +63,20 @@ ApplicationWindow {
         editor.load();
         mobileEditor = true;
     }
+    // Keep selected rows visible while their titles or bodies are being edited.
+    // Changing the query or folder clears this exception in resetScope().
+    readonly property var visibleNotes: filteredNotes()
     function filteredNotes() {
         const q = query.toLowerCase();
-        return service.notes.filter(n => n.deleted === trash && (!q || (n.title + "\n" + n.body).toLowerCase().includes(q)));
+        const keep = q ? new Set(selectedIds) : null;
+        return service.notes.filter(n => n.deleted === trash && (!q || keep.has(n.id) || (n.title + "\n" + n.body).toLowerCase().includes(q)));
     }
     function actionIds() {
-        const visible = filteredNotes().map(n => n.id);
-        return selectedIds.filter(id => visible.includes(id));
+        const visible = new Set(visibleNotes.map(n => n.id));
+        return selectedIds.includes(selectedId) && selectedIds.every(id => visible.has(id)) ? selectedIds.slice() : [];
     }
     function ensureSelection(index) {
+        // Scope change handlers can run before the list binding has been reevaluated.
         const notes = filteredNotes(), visible = notes.map(n => n.id);
         selectedIds = selectedIds.filter(id => visible.includes(id));
         if (selectedIds.includes(selectedId))
@@ -95,11 +100,12 @@ ApplicationWindow {
         selectedIds = [];
         ensureSelection(0);
         mobileEditor = selectedId !== "" && wasOpen;
+        noteList.positionViewAtBeginning();
     }
     onTrashChanged: resetScope()
     onQueryChanged: resetScope()
     function clickNote(id, modifiers) {
-        const visible = filteredNotes().map(n => n.id);
+        const visible = visibleNotes.map(n => n.id);
         const control = (modifiers & Qt.ControlModifier) !== 0, shift = (modifiers & Qt.ShiftModifier) !== 0;
         if (!control && !shift) {
             select(id);
@@ -122,7 +128,7 @@ ApplicationWindow {
         mobileEditor = false;
     }
     function selectAll() {
-        selectedIds = filteredNotes().map(n => n.id);
+        selectedIds = visibleNotes.map(n => n.id);
         selectedId = selectedIds.includes(selectedId) ? selectedId : selectedIds[0] || "";
         anchorId = selectedId;
         editor.load();
@@ -137,7 +143,7 @@ ApplicationWindow {
         mobileEditor = false;
     }
     function transferNote(restore) {
-        const ids = actionIds(), index = filteredNotes().findIndex(n => ids.includes(n.id));
+        const ids = actionIds(), index = visibleNotes.findIndex(n => ids.includes(n.id));
         if (service.applyBatch(ids, restore ? "restore" : "remove"))
             ensureSelection(index);
     }
@@ -233,7 +239,7 @@ ApplicationWindow {
         purgeDialog.open();
     }
     function confirmPurge() {
-        const index = filteredNotes().findIndex(n => pendingPurgeIds.includes(n.id));
+        const index = visibleNotes.findIndex(n => pendingPurgeIds.includes(n.id));
         if (service.applyBatch(pendingPurgeIds, "purge"))
             ensureSelection(index);
     }
@@ -243,6 +249,21 @@ ApplicationWindow {
             trash = false;
             query = "";
             select(id);
+            noteList.positionViewAtBeginning();
+        }
+    }
+    function openReminder(ids) {
+        if (purgeDialog.visible)
+            return;
+        for (const id of ids) {
+            const target = service.get(id);
+            if (!target.id || target.deleted || !target.deadline || !target.completedCycles)
+                continue;
+            trash = false;
+            query = "";
+            select(id);
+            noteList.positionViewAtIndex(visibleNotes.findIndex(n => n.id === id), ListView.Contain);
+            return;
         }
     }
     Shortcut {
@@ -466,24 +487,26 @@ ApplicationWindow {
                     Layout.fillHeight: true
                     clip: true
                     spacing: 8
-                    model: app.filteredNotes()
+                    // An edit or autosave changes row contents, not the list model or its scroll position.
+                    model: app.visibleNotes.length
                     ScrollBar.vertical: ScrollBar {}
                     delegate: GlassPanel {
-                        required property var modelData
-                        objectName: "noteRow_" + modelData.id
+                        required property int index
+                        readonly property var entry: app.visibleNotes[index] || ({})
+                        objectName: "noteRow_" + entry.id
                         width: noteList.width
                         height: 114
                         radius: 10
-                        topTint: app.selectedIds.includes(modelData.id) ? app.colors.selectionTop : app.colors.panelTop
-                        bottomTint: app.selectedIds.includes(modelData.id) ? app.colors.selectionBottom : app.colors.panelBottom
-                        border.width: app.selectedId === modelData.id ? 2 : 1
-                        border.color: app.selectedIds.includes(modelData.id) ? app.colors.selectedOutline : app.colors.outline
+                        topTint: app.selectedIds.includes(entry.id) ? app.colors.selectionTop : app.colors.panelTop
+                        bottomTint: app.selectedIds.includes(entry.id) ? app.colors.selectionBottom : app.colors.panelBottom
+                        border.width: app.selectedId === entry.id ? 2 : 1
+                        border.color: app.selectedIds.includes(entry.id) ? app.colors.selectedOutline : app.colors.outline
                         ColumnLayout {
                             anchors.fill: parent
                             anchors.margins: 14
                             spacing: 6
                             Text {
-                                text: modelData.title || "未命名笔记"
+                                text: entry.title || "未命名笔记"
                                 textFormat: Text.PlainText
                                 Layout.fillWidth: true
                                 elide: Text.ElideRight
@@ -491,7 +514,7 @@ ApplicationWindow {
                                 color: app.colors.text
                             }
                             Text {
-                                text: modelData.body.replace(/\n/g, " ") || "还没有正文"
+                                text: (entry.body || "").slice(0, 256).replace(/\n/g, " ") || "还没有正文"
                                 textFormat: Text.PlainText
                                 Layout.fillWidth: true
                                 elide: Text.ElideRight
@@ -499,29 +522,31 @@ ApplicationWindow {
                                 font.pixelSize: 12
                             }
                             Text {
-                                text: modelData.notified ? "● 倒计时已结束" : modelData.deadline > 0 ? "◷ 第 " + (modelData.completedCycles + 1) + "/" + modelData.totalCycles + " 次计时中" : modelData.updated
-                                color: modelData.notified ? (app.darkBackdrop ? "#e9bea5" : "#9a6b47") : app.colors.mutedText
+                                text: entry.notified ? "● 倒计时已结束" : entry.deadline > 0 ? "◷ 第 " + (entry.completedCycles + 1) + "/" + entry.totalCycles + " 次计时中" : entry.updated || ""
+                                color: entry.notified ? (app.darkBackdrop ? "#e9bea5" : "#9a6b47") : app.colors.mutedText
                                 font.pixelSize: 11
                             }
                         }
                         MouseArea {
                             anchors.fill: parent
                             onClicked: function (mouse) {
-                                app.clickNote(parent.modelData.id, mouse.modifiers);
+                                app.clickNote(parent.entry.id, mouse.modifiers);
                                 noteList.forceActiveFocus();
                             }
                         }
                     }
                     Text {
+                        objectName: "emptyListMessage"
                         anchors.centerIn: parent
                         visible: noteList.count === 0
-                        text: app.trash ? "回收站是空的" : "还没有笔记，写下第一句话吧。"
+                        text: !service.writable ? "无法读取笔记" : app.query ? "没有匹配的笔记" : app.trash ? "回收站是空的" : "还没有笔记，写下第一句话吧。"
                         color: app.colors.mutedText
                         font.pixelSize: 12
                     }
                 }
                 Text {
-                    text: app.demo ? "示例模式 · 不写入文件" : service.dirty ? "正在保存…" : "已自动保存 · 本机存储"
+                    objectName: "saveStatus"
+                    text: app.demo ? "示例模式 · 不写入文件" : !service.writable ? "只读 · 已停止写入" : service.error ? (service.dirty ? "保存失败 · Ctrl+S 重试" : "操作失败 · 更改未生效") : service.dirty ? "正在保存…" : "已自动保存 · 本机存储"
                     color: app.colors.mutedText
                     font.pixelSize: 11
                 }
@@ -600,11 +625,14 @@ ApplicationWindow {
         color: "#fff0e8"
         Text {
             id: errorText
+            objectName: "errorMessage"
             anchors {
                 fill: parent
                 margins: 12
             }
-            text: [service.error, materials.error, materialRuntime ? materialRuntime.error : ""].filter(value => value !== "").join("\n")
+            readonly property string saveError: service.error && service.dirty ? "草稿尚未保存，排除故障后按 Ctrl+S 重试。" + service.error : service.error
+            text: [editor.feedback, saveError, materials.error, materialRuntime ? materialRuntime.error : ""].filter(value => value !== "").join("\n")
+            textFormat: Text.PlainText
             wrapMode: Text.WordWrap
             color: "#9b5b51"
         }

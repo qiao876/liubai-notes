@@ -8,6 +8,7 @@
 #include <QLockFile>
 #include <QSignalSpy>
 #include <QTemporaryDir>
+#include <QTimeZone>
 #include <QtTest>
 class Tests : public QObject
 {
@@ -101,11 +102,12 @@ class Tests : public QObject
         QVERIFY(!service.start(id, 1, 0));
         QVERIFY(!service.start(id, 1, 101));
         QVERIFY(service.start(id, 1, 3));
-        const auto first =
-            QDateTime::fromMSecsSinceEpoch(service.get(id)["deadline"].toLongLong(), Qt::UTC);
+        const auto first = QDateTime::fromMSecsSinceEpoch(service.get(id)["deadline"].toLongLong(),
+                                                          QTimeZone::UTC);
         QSignalSpy spy(&service, &NoteService::due);
         service.check(first);
         QCOMPARE(spy.count(), 1);
+        QCOMPARE(spy.first().at(1).toStringList(), QStringList{id});
         QCOMPARE(service.get(id)["completedCycles"].toInt(), 1);
         QVERIFY(!service.get(id)["notified"].toBool());
         service.check(first);
@@ -176,6 +178,10 @@ class Tests : public QObject
         NoteService reopened(path);
         QVERIFY(reopened.get(removed).isEmpty());
         QVERIFY(!reopened.get(active).isEmpty());
+        NoteService backup(path + ".bak");
+        QVERIFY(backup.writable());
+        QVERIFY(backup.get(removed).isEmpty());
+        QVERIFY(!backup.get(active).isEmpty());
     }
     void failedDeletionRetainsTrash()
     {
@@ -286,6 +292,105 @@ class Tests : public QObject
         blocked.close();
         QVERIFY(!NoteStorage::prepare(blocked.fileName() + "/data", oldDir, error));
     }
+    void recoveryPrefersLocalBackup()
+    {
+        QTemporaryDir dir;
+        const auto path = dir.filePath("notes.json");
+        const auto oldDir = dir.filePath("legacy");
+        QVERIFY(QDir().mkdir(oldDir));
+        NoteService legacy(oldDir + "/notes.json");
+        const auto oldId = legacy.create();
+        QVERIFY(legacy.flush());
+        NoteService backup(path + ".bak");
+        const auto id = backup.create();
+        QVERIFY(backup.edit(id, "local", "original body"));
+        QVERIFY(backup.flush());
+        QString error;
+        bool recovered = false;
+        QVERIFY(NoteStorage::prepare(dir.path(), oldDir, error, &recovered));
+        QVERIFY(recovered);
+        NoteService restored(path);
+        QVERIFY(restored.writable());
+        QVERIFY(restored.get(oldId).isEmpty());
+        QCOMPARE(restored.get(id)["body"].toString(), "original body");
+        QVERIFY(restored.edit(id, "changed", "new body"));
+        QVERIFY(restored.flush());
+        NoteService last(path + ".bak");
+        QCOMPARE(last.get(id)["body"].toString(), "original body");
+        QVERIFY(NoteStorage::prepare(dir.path(), oldDir, error, &recovered));
+        QVERIFY(!recovered);
+        QCOMPARE(NoteService(path).get(id)["body"].toString(), "new body");
+    }
+    void invalidBackupNeverCreatesEmptyFile()
+    {
+        QTemporaryDir dir;
+        const auto path = dir.filePath("notes.json");
+        QFile backup(path + ".bak");
+        QVERIFY(backup.open(QIODevice::WriteOnly));
+        backup.write("damaged");
+        backup.close();
+        QString error;
+        QVERIFY(!NoteStorage::prepare(dir.path(), dir.filePath("missing"), error));
+        QVERIFY(!error.isEmpty());
+        QVERIFY(!QFile::exists(path));
+        QVERIFY(backup.open(QIODevice::ReadOnly));
+        QCOMPARE(backup.readAll(), QByteArray("damaged"));
+    }
+    void damagedOriginalDoesNotOverwriteBackup()
+    {
+        QTemporaryDir dir;
+        const auto path = dir.filePath("notes.json");
+        NoteService service(path);
+        const auto id = service.create();
+        QVERIFY(service.flush());
+        QVERIFY(service.start(id, 10));
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("broken");
+        file.close();
+        QVERIFY(service.edit(id, "title", "unsaved"));
+        QVERIFY(!service.flushForExit());
+        QVERIFY(service.dirty());
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        QCOMPARE(file.readAll(), QByteArray("broken"));
+        NoteService backup(path + ".bak");
+        QVERIFY(backup.writable());
+        QVERIFY(!backup.get(id).isEmpty());
+    }
+    void failedTimerChangesKeepPreviousStateAndEdits()
+    {
+        QTemporaryDir dir;
+        const auto path = dir.filePath("notes.json");
+        const auto blocked = path + ".bak";
+        NoteService service(path);
+        const auto id = service.create();
+        QVERIFY(service.flush());
+        QVERIFY(QDir().mkdir(blocked));
+        QVERIFY(!service.start(id, 5, 3));
+        QVERIFY(!service.error().isEmpty());
+        QVERIFY(!service.dirty());
+        QCOMPARE(service.get(id)["deadline"].toLongLong(), 0);
+        QVERIFY(QDir().rmdir(blocked));
+        QVERIFY(service.start(id, 15, 4));
+        const auto deadline = service.get(id)["deadline"];
+        QVERIFY(QFile::remove(blocked));
+        QVERIFY(QDir().mkdir(blocked));
+        QVERIFY(service.edit(id, "edited", "keep this draft"));
+        QVERIFY(!service.stop(id));
+        QVERIFY(!service.start(id, 1, 2));
+        QCOMPARE(service.get(id)["deadline"], deadline);
+        QCOMPARE(service.get(id)["totalCycles"].toInt(), 4);
+        QCOMPARE(service.get(id)["body"].toString(), "keep this draft");
+        QVERIFY(service.dirty());
+        QVERIFY(!service.flushForExit());
+        QCOMPARE(NoteService(path).get(id)["deadline"], deadline);
+        QVERIFY(QDir().rmdir(blocked));
+        QVERIFY(service.flushForExit());
+        QVERIFY(service.error().isEmpty());
+        NoteService reopened(path);
+        QCOMPARE(reopened.get(id)["deadline"], deadline);
+        QCOMPARE(reopened.get(id)["body"].toString(), "keep this draft");
+    }
     void persistence()
     {
         QTemporaryDir dir;
@@ -349,6 +454,7 @@ class Tests : public QObject
         QVERIFY(!s.writable());
         QVERIFY(s.create().isEmpty());
         QVERIFY(!s.flush());
+        QVERIFY(s.flushForExit());
         QVERIFY(f.open(QIODevice::ReadOnly));
         QCOMPARE(f.readAll(), QByteArray("broken"));
     }

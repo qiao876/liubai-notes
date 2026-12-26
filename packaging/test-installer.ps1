@@ -25,7 +25,9 @@ try{
  if(!(Test-Path -LiteralPath "$installDir/FluentNotes.exe") -or !(Test-Path $registry)){throw 'Installed application or uninstall registration missing'}
  if(Get-ChildItem -LiteralPath $installDir -Recurse -File | Where-Object {$_.Name -like 'FluentNotes.previous-*' -or $_.Name -in @('notes.json','notes.json.bak','app.lock')}){throw 'Unexpected personal or previous-version files in installer'}
  if((Get-FileHash "$installDir/FluentNotes.exe").Hash -ne (Get-FileHash "$workspace/FluentNotes/FluentNotes.exe").Hash){throw 'Installed program differs from release'}
- foreach($required in @('LICENSE','docs/THIRD_PARTY_NOTICES.md','docs/DEPENDENCY_SOURCES.md','licenses/FluentUI/LGPL-2.1.txt','licenses/Qt/LGPL-3.0-only.txt','licenses/MinGW/gcc/COPYING.RUNTIME')){
+ if((Get-Item -LiteralPath "$installDir/FluentNotes.exe").VersionInfo.ProductVersion -ne $version){throw 'Installed program version mismatch'}
+ if((Get-ItemProperty -LiteralPath $registry).DisplayVersion -ne $version){throw 'Installed registration version mismatch'}
+ foreach($required in @('使用说明.md','LICENSE','docs/THIRD_PARTY_NOTICES.md','docs/DEPENDENCY_SOURCES.md','licenses/FluentUI/LGPL-2.1.txt','licenses/Qt/LGPL-3.0-only.txt','licenses/MinGW/gcc/COPYING.RUNTIME')){
   if(!(Test-Path -LiteralPath (Join-Path $installDir $required))){throw "Missing installed license: $required"}
  }
  if(Test-Path -LiteralPath "$installDir/qml/FluentUI/Font/FluentIcons.ttf"){throw 'Installer contains the removed bundled font'}
@@ -36,9 +38,10 @@ try{
  New-Item -ItemType Directory -Path "$installDir/data" | Out-Null
  $fixture=Join-Path $installDir 'data/notes.json'
  $backup=Join-Path $installDir 'data/notes.json.bak'
- Set-Content -LiteralPath $fixture -Value '{"version":2,"notes":[]}' -Encoding utf8
+ Set-Content -LiteralPath $fixture -Value '{"version":2,"notes":[{"id":"sample","title":"Upgrade test","body":"Keep me","updated":"2026-01-01T00:00:00.000Z","deadline":"","deleted":false,"notified":false,"durationSeconds":0,"totalCycles":1,"completedCycles":0,"preview":true}]}' -Encoding utf8
  Set-Content -LiteralPath $backup -Value '{"version":2,"notes":[]}' -Encoding utf8
  $fixtureHash=(Get-FileHash -LiteralPath $fixture).Hash
+ $backupHash=(Get-FileHash -LiteralPath $backup).Hash
  $appearance=Join-Path $installDir "data/appearance.json"
  '{"version":1,"material":"frost"}' | Set-Content -LiteralPath $appearance -Encoding utf8
  $appearanceHash=(Get-FileHash -LiteralPath $appearance).Hash
@@ -47,13 +50,13 @@ try{
  Set-Content -LiteralPath "$installDir/dxcompiler.dll" -Value 'old unused runtime'
  # Reinstall to exercise an upgrade of the same AppId and path.
  Run-TestProcess $installer ('/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /NOICONS /TASKS="" /DIR="'+$installDir+'" /LOG="'+$testRoot+'/upgrade.log"')
- if((Get-FileHash -LiteralPath $fixture).Hash -ne $fixtureHash){throw "Upgrade changed local notes"}
+ if((Get-FileHash -LiteralPath $fixture).Hash -ne $fixtureHash -or (Get-FileHash -LiteralPath $backup).Hash -ne $backupHash){throw "Upgrade changed local notes"}
  if((Get-FileHash -LiteralPath $appearance).Hash -ne $appearanceHash){throw 'Upgrade changed material preference'}
  if((Test-Path "$installDir/dxcompiler.dll") -or (Test-Path "$installDir/qml/QtQuick/Controls/Fusion")){throw 'Upgrade retained obsolete runtime files'}
  Run-TestProcess "$installDir/unins000.exe" ('/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG="'+$testRoot+'/uninstall.log"')
  for($i=0;$i -lt 50 -and (Test-Path "$installDir/FluentNotes.exe");$i++){Start-Sleep -Milliseconds 100}
  if((Test-Path "$installDir/FluentNotes.exe") -or (Test-Path $registry)){throw 'Uninstall did not remove program files or registration'}
- if(!(Test-Path -LiteralPath $backup) -or (Get-FileHash -LiteralPath $fixture).Hash -ne $fixtureHash){throw "Uninstall removed or changed local notes"}
+ if((Get-FileHash -LiteralPath $backup).Hash -ne $backupHash -or (Get-FileHash -LiteralPath $fixture).Hash -ne $fixtureHash){throw "Uninstall removed or changed local notes"}
  if(!(Test-Path -LiteralPath $appearance) -or (Get-FileHash -LiteralPath $appearance).Hash -ne $appearanceHash){throw 'Uninstall changed material preference'}
  $after=if(Test-Path -LiteralPath $dataFile){(Get-FileHash -LiteralPath $dataFile).Hash}else{''}
  if($before -ne $after){throw 'Personal note data changed during installer testing'}

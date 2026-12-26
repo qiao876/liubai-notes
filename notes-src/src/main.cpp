@@ -46,13 +46,19 @@ int main(int argc, char **argv)
         if (!lock.tryLock(100))
             return instance.notifyExisting(false) ? 0 : 11;
         QString error;
+        bool recovered = false;
         if (!NoteStorage::prepare(
-                path, QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation),
-                error))
+                path, QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation), error,
+                &recovered))
         {
             QMessageBox::critical(nullptr, QStringLiteral("无法打开笔记"), error);
             return 13;
         }
+        if (recovered)
+            QMessageBox::information(
+                nullptr, QStringLiteral("已从备份恢复"),
+                QStringLiteral("未找到 notes.json，已从安装目录下的 "
+                               "data/notes.json.bak 恢复。请核对最近的修改。"));
         if (!instance.listen())
             return 12;
     }
@@ -124,7 +130,7 @@ int main(int argc, char **argv)
     menu.addAction(QStringLiteral("完全退出"), &app,
                    [&]
                    {
-                       if (service.flush())
+                       if (service.flushForExit())
                            app.quit();
                        else
                            show();
@@ -137,10 +143,18 @@ int main(int argc, char **argv)
                              reason == QSystemTrayIcon::DoubleClick)
                              show();
                      });
-    QObject::connect(&tray, &QSystemTrayIcon::messageClicked, &app, show);
-    QObject::connect(&service, &NoteService::due, &app,
-                     [&](const QString &title)
+    QStringList lastReminder;
+    QObject::connect(&tray, &QSystemTrayIcon::messageClicked, window,
+                     [&]
                      {
+                         show();
+                         QMetaObject::invokeMethod(window, "openReminder",
+                                                   Q_ARG(QVariant, QVariant(lastReminder)));
+                     });
+    QObject::connect(&service, &NoteService::due, &app,
+                     [&](const QString &title, const QStringList &ids)
+                     {
+                         lastReminder = ids;
                          if (resident)
                              tray.showMessage(QStringLiteral("笔记倒计时结束"), title,
                                               QSystemTrayIcon::Information, 10000);

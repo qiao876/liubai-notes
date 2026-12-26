@@ -17,6 +17,7 @@ if($LASTEXITCODE -ne 0){Get-Content "$PSScriptRoot/notes-build/notes-results.txt
 $outDir=[IO.Path]::GetFullPath($OutputDirectory)
 New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 Copy-Item -LiteralPath "$PSScriptRoot/LICENSE" -Destination "$outDir/LICENSE" -Force
+Copy-Item -LiteralPath "$PSScriptRoot/docs/USAGE.md" -Destination "$outDir/使用说明.md" -Force
 New-Item -ItemType Directory -Force -Path "$outDir/docs" | Out-Null
 Copy-Item -LiteralPath "$PSScriptRoot/docs/THIRD_PARTY_NOTICES.md" -Destination "$outDir/docs/THIRD_PARTY_NOTICES.md" -Force
 Copy-Item -LiteralPath "$PSScriptRoot/docs/DEPENDENCY_SOURCES.md" -Destination "$outDir/docs/DEPENDENCY_SOURCES.md" -Force

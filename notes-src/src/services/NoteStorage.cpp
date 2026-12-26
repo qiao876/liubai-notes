@@ -3,37 +3,13 @@
 #include <QDir>
 #include <QFile>
 #include <QLockFile>
-#include <QSaveFile>
 #include <QTemporaryFile>
-namespace
-{
-bool copyAtomic(const QString &from, const QString &to, QString &error)
-{
-    QFile source(from);
-    if (!source.open(QIODevice::ReadOnly))
-    {
-        error = source.errorString();
-        return false;
-    }
-    const auto bytes = source.readAll();
-    if (source.error() != QFileDevice::NoError)
-    {
-        error = source.errorString();
-        return false;
-    }
-    QSaveFile target(to);
-    if (!target.open(QIODevice::WriteOnly) || target.write(bytes) != bytes.size() ||
-        !target.commit())
-    {
-        error = target.errorString();
-        return false;
-    }
-    return true;
-}
-} // namespace
-bool NoteStorage::prepare(const QString &directory, const QString &legacyDirectory, QString &error)
+bool NoteStorage::prepare(const QString &directory, const QString &legacyDirectory, QString &error,
+                          bool *recovered)
 {
     error.clear();
+    if (recovered)
+        *recovered = false;
     if (!QDir().mkpath(directory))
     {
         error = QStringLiteral("无法创建程序目录下的 data 文件夹，请将软件安装到可写入的位置。");
@@ -50,6 +26,21 @@ bool NoteStorage::prepare(const QString &directory, const QString &legacyDirecto
     const auto target = QDir(directory).filePath("notes.json");
     if (QFile::exists(target))
         return true;
+    const auto backup = target + ".bak";
+    if (QFile::exists(backup))
+    {
+        // Local backups take precedence over both legacy data and an empty first run.
+        if (!NoteRepository(backup).copyValidatedTo(target, error))
+        {
+            error =
+                QStringLiteral("无法从 data/notes.json.bak 恢复笔记，已保留备份并停止初始化。\n") +
+                error;
+            return false;
+        }
+        if (recovered)
+            *recovered = true;
+        return true;
+    }
     const auto legacy = QDir(legacyDirectory).filePath("notes.json");
     if (!QFile::exists(legacy))
         return NoteRepository(target).save({}, error);
@@ -60,12 +51,15 @@ bool NoteStorage::prepare(const QString &directory, const QString &legacyDirecto
         error = QStringLiteral("请先从托盘完全退出旧版笔记，再启动新版以复制原有数据。");
         return false;
     }
-    QList<Note> notes;
-    if (!NoteRepository(legacy).load(notes, error))
+    // Never leave only the older backup in the new directory on interrupted migration.
+    if (!NoteRepository(legacy).copyValidatedTo(target, error))
         return false;
-    const auto backup = target + ".bak";
-    if (QFile::exists(legacy + ".bak") && !QFile::exists(backup) &&
-        !copyAtomic(legacy + ".bak", backup, error))
+    if (QFile::exists(legacy + ".bak") &&
+        !NoteRepository(legacy + ".bak").copyValidatedTo(backup, error))
+    {
+        error =
+            QStringLiteral("已迁移主文件，旧备份无法复制，仍保留在原目录。请重新启动。\n") + error;
         return false;
-    return copyAtomic(legacy, target, error);
+    }
+    return true;
 }

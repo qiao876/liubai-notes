@@ -29,14 +29,17 @@ class NoteService final : public QObject
     Q_INVOKABLE bool start(const QString &id, int minutes, int cycles = 1);
     Q_INVOKABLE bool stop(const QString &id);
     Q_INVOKABLE bool flush();
+    Q_INVOKABLE bool flushForExit() { return !m_dirty || flush(); }
     void check(const QDateTime &time);
   signals:
     void changed();
     void tick();
-    void due(QString title);
+    void due(QString title, QStringList noteIds);
 
   private:
     Note *find(const QString &id);
+    bool saveChange(const QList<Note> &previous,
+                    NoteRepository::Backup backup = NoteRepository::Backup::Previous);
     void commit();
     NoteRepository m_repository;
     QList<Note> m_notes;

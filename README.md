@@ -1,6 +1,6 @@
 # 留白笔记 · Liubai Notes
 
-Windows 桌面笔记软件，使用 C++17、Qt Quick 和 FluentUI。当前版本 **1.1.1**。
+Windows 桌面笔记软件，使用 C++17、Qt Quick 和 FluentUI。当前版本 **1.1.2**。
 
 ![留白笔记白瓷材质](previews/notes-material-porcelain.png)
 
@@ -8,11 +8,11 @@ Windows 桌面笔记软件，使用 C++17、Qt Quick 和 FluentUI。当前版本
 
 ## 使用
 
-本地已构建版本：运行 **FluentNotes/FluentNotes.exe**。安装包位于 dist/FluentNotes-Setup-1.1.1-x64.exe，校验文件为同名 .sha256。
+运行本地构建的 **FluentNotes/FluentNotes.exe** 即可打开笔记。安装包位于 dist/FluentNotes-Setup-1.1.2-x64.exe，校验文件为同名 .sha256。
 
-对外下载见 [GitHub Releases](https://github.com/qiao876/liubai-notes/releases)，或直接[下载 1.1.1 Windows 安装包](https://github.com/qiao876/liubai-notes/releases/download/v1.1.1/FluentNotes-Setup-1.1.1-x64.exe)。普通用户下载 FluentNotes-Setup-版本号-x64.exe 即可；Dependencies-sources 附件是依赖源码材料，无需下载安装。
+直接[下载 1.1.2 Windows 安装包](https://github.com/qiao876/liubai-notes/releases/download/v1.1.2/FluentNotes-Setup-1.1.2-x64.exe) 或查看 [GitHub Releases](https://github.com/qiao876/liubai-notes/releases)。普通用户只需下载 .exe。升级前请从系统托盘完全退出旧版，安装到原目录。
 
-笔记和设置保存在 **安装目录下的 data/**，请安装到当前用户可写的位置。升级与卸载保留数据。首次运行会在新位置没有数据时尝试迁移旧版用户目录中的笔记。Preview-Notes.cmd 使用内存示例，不读取或修改个人笔记。
+笔记和设置保存在 **安装目录下的 data/**，请安装到当前用户可写的位置。升级与卸载保留数据。主文件缺失时优先校验并恢复本地备份。仅在两者均不存在时尝试迁移旧版用户目录中的笔记。快捷键、保存失败处理与恢复步骤见[使用说明](docs/USAGE.md)。Preview-Notes.cmd 使用内存示例，不读取或修改个人笔记。
 
 系统要求：Windows 10 / 11 x64。真实桌面液态玻璃需要 Windows 10 2004 或更高版本及可用 GPU；也可以选择白瓷材质，或使用 --software-rendering 启动。
 

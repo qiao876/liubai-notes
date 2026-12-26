@@ -11,19 +11,22 @@ QString stamp(const QDateTime &d)
 {
     return d.isValid() ? d.toUTC().toString(Qt::ISODateWithMs) : QString{};
 }
-} // namespace
-bool NoteRepository::load(QList<Note> &notes, QString &error) const
+bool readNotes(QFile &f, QList<Note> &notes, QByteArray &bytes, QString &error)
 {
-    QFile f(m_path);
-    if (!f.exists())
-        return true;
     if (!f.open(QIODevice::ReadOnly))
     {
         error = f.errorString();
         return false;
     }
+    bytes = f.readAll();
+    if (f.error() != QFileDevice::NoError)
+    {
+        error = f.errorString();
+        return false;
+    }
+    f.close();
     QJsonParseError e;
-    auto doc = QJsonDocument::fromJson(f.readAll(), &e);
+    auto doc = QJsonDocument::fromJson(bytes, &e);
     auto root = doc.object();
     auto fail = [&]
     {
@@ -88,7 +91,30 @@ bool NoteRepository::load(QList<Note> &notes, QString &error) const
     notes = loaded;
     return true;
 }
-bool NoteRepository::save(const QList<Note> &notes, QString &error) const
+} // namespace
+bool NoteRepository::load(QList<Note> &notes, QString &error) const
+{
+    QFile f(m_path);
+    QByteArray bytes;
+    return !f.exists() || readNotes(f, notes, bytes, error);
+}
+bool NoteRepository::copyValidatedTo(const QString &destination, QString &error) const
+{
+    QFile source(m_path);
+    QList<Note> checked;
+    QByteArray bytes;
+    if (!readNotes(source, checked, bytes, error))
+        return false;
+    QSaveFile target(destination);
+    if (!target.open(QIODevice::WriteOnly) || target.write(bytes) != bytes.size() ||
+        !target.commit())
+    {
+        error = target.errorString();
+        return false;
+    }
+    return true;
+}
+bool NoteRepository::save(const QList<Note> &notes, QString &error, Backup backup) const
 {
     QJsonArray a;
     for (const auto &n : notes)
@@ -103,24 +129,25 @@ bool NoteRepository::save(const QList<Note> &notes, QString &error) const
                              {"totalCycles", n.totalCycles},
                              {"completedCycles", n.completedCycles},
                              {"preview", n.preview}});
+    const auto bytes = QJsonDocument(QJsonObject{{"version", 2}, {"notes", a}}).toJson();
     QFile old(m_path);
-    if (old.exists())
+    const bool hasOriginal = old.exists();
+    if (hasOriginal || backup == Backup::AfterPurge)
     {
-        if (!old.open(QIODevice::ReadOnly))
-        {
-            error = old.errorString();
+        QByteArray previous;
+        QList<Note> checked;
+        if (hasOriginal && !readNotes(old, checked, previous, error))
             return false;
-        }
-        auto bytes = old.readAll();
-        old.close();
+        // A successful purge must not reintroduce deleted notes during backup recovery.
+        const auto &snapshot = backup == Backup::AfterPurge ? bytes : previous;
         QSaveFile bak(m_path + ".bak");
-        if (!bak.open(QIODevice::WriteOnly) || bak.write(bytes) != bytes.size() || !bak.commit())
+        if (!bak.open(QIODevice::WriteOnly) || bak.write(snapshot) != snapshot.size() ||
+            !bak.commit())
         {
             error = QStringLiteral("备份失败，未覆盖原笔记。");
             return false;
         }
     }
-    auto bytes = QJsonDocument(QJsonObject{{"version", 2}, {"notes", a}}).toJson();
     QSaveFile f(m_path);
     if (!f.open(QIODevice::WriteOnly) || f.write(bytes) != bytes.size() || !f.commit())
     {

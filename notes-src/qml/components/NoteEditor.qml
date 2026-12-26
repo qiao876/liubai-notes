@@ -20,6 +20,20 @@ Item {
     property string noteId: ""
     property bool compact: false
     property bool loading: false
+    readonly property int maxBodyLength: 200000
+    property string feedback: ""
+    Timer {
+        id: feedbackTimeout
+        interval: 4500
+        onTriggered: editor.feedback = ""
+    }
+    function notify(message) {
+        feedback = message;
+        feedbackTimeout.restart();
+    }
+    function rejectOverflow() {
+        notify("正文最多 20 万个字符，已保留原文。请缩短内容或分成多条笔记。");
+    }
     readonly property var note: {
         const all = service.notes;
         return service.get(noteId);
@@ -32,6 +46,7 @@ Item {
     signal backRequested
     function load() {
         loading = true;
+        feedback = "";
         codeMenu.close();
         codeSelection = null;
         preview = !!note.preview;
@@ -78,8 +93,10 @@ Item {
         const fence = "`".repeat(fenceLength);
         const prefix = (start > 0 && body.text[start - 1] !== "\n" ? "\n" : "") + fence + language + "\n";
         const block = prefix + selected + "\n" + fence + "\n";
-        if (body.length - (end - start) + block.length > 200000)
+        if (body.length - (end - start) + block.length > maxBodyLength) {
+            rejectOverflow();
             return false;
+        }
         preview = false;
         // Keep autosave from observing a half-completed replace-selection operation.
         loading = true;
@@ -110,7 +127,10 @@ Item {
         Qt.inputMethod.commit();
         if ((duration.currentIndex === 4 && !minutes.commitInput()) || !repeats.commitInput())
             return;
-        service.start(noteId, duration.currentIndex === 4 ? minutes.value : [5, 15, 25, 45][duration.currentIndex], repeats.value);
+        if (!service.start(noteId, duration.currentIndex === 4 ? minutes.value : [5, 15, 25, 45][duration.currentIndex], repeats.value))
+            notify("无法保存计时设置，已保留原来的计时状态。");
+        else
+            feedback = "";
     }
     GlassPanel {
         anchors.fill: parent
@@ -252,8 +272,25 @@ Item {
                 selectByMouse: true
                 disabled: !editor.note.id || editor.note.deleted || !service.writable
                 onTextChanged: {
-                    if (length > 200000)
-                        remove(200000, length);
+                    if (editor.loading)
+                        return;
+                    if (length > editor.maxBodyLength) {
+                        // Undo may group this edit with earlier keystrokes. The last accepted
+                        // body in memory is authoritative even before autosave has run.
+                        const original = editor.note.body || "";
+                        const position = Math.max(0, cursorPosition - (length - original.length));
+                        editor.loading = true;
+                        if (canUndo)
+                            undo();
+                        if (text !== original) {
+                            text = original;
+                            cursorPosition = Math.min(position, length);
+                        }
+                        editor.loading = false;
+                        editor.rejectOverflow();
+                        return;
+                    }
+                    editor.feedback = "";
                     editor.save();
                 }
             }
@@ -306,9 +343,15 @@ Item {
                         Layout.fillWidth: true
                     }
                     GlassButton {
+                        objectName: "stopTimerButton"
                         visible: editor.note.deadline > 0
                         text: editor.note.notified ? "知道了" : "取消计时"
-                        onClicked: service.stop(noteId)
+                        onClicked: {
+                            if (!service.stop(noteId))
+                                editor.notify("无法保存操作，已保留原来的计时状态。");
+                            else
+                                editor.feedback = "";
+                        }
                     }
                 }
                 RowLayout {
