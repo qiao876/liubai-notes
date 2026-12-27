@@ -297,6 +297,11 @@ class Tests : public QObject
         QCOMPARE(liquid.mode(), QString("liquid"));
         QVERIFY(!liquid.setMode("unknown"));
         QCOMPARE(liquid.mode(), QString("liquid"));
+        QVERIFY(liquid.setTheme("light"));
+        QVERIFY(liquid.setMode("fluorescent"));
+        MaterialSettings restored(path);
+        QCOMPARE(restored.mode(), QString("fluorescent"));
+        QCOMPARE(restored.theme(), QString("light"));
         QFile file(path);
         QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
         file.write("broken");

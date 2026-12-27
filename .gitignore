@@ -12,6 +12,7 @@
 /tools/
 /previews/*
 !/previews/notes-material-porcelain.png
+!/previews/notes-material-fluorescent.png
 *.log
 *.user
 .vs/

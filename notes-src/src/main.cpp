@@ -14,7 +14,7 @@
 #include <QLockFile>
 #include <QMenu>
 #include <QMessageBox>
-#include <QPainter>
+#include <QIcon>
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
 #include <QQuickWindow>
@@ -65,19 +65,10 @@ int main(int argc, char **argv)
             return 12;
     }
     NoteService service(path + "/notes.json", demo);
-    QPixmap pix(32, 32);
-    pix.fill(Qt::transparent);
-    {
-        QPainter p(&pix);
-        p.setRenderHint(QPainter::Antialiasing);
-        p.setBrush(QColor("#f7f8fa"));
-        p.setPen(QPen(QColor("#a9b0b9"), 1));
-        p.drawRoundedRect(1, 1, 30, 30, 8, 8);
-        p.setPen(QPen(QColor("#656c78"), 2));
-        for (int y : {10, 16, 22})
-            p.drawLine(9, y, 23, y);
-    }
-    QSystemTrayIcon tray(QIcon(pix), &app);
+    const QIcon appIcon(":/src/app/liubai.ico");
+    app.setWindowIcon(appIcon);
+    QSystemTrayIcon tray(QIcon(":/src/app/tray.ico"), &app);
+    tray.setToolTip(QStringLiteral("留白笔记"));
     QMenu menu;
     tray.setContextMenu(&menu);
     bool resident = !demo && QSystemTrayIcon::isSystemTrayAvailable();
@@ -119,6 +110,7 @@ int main(int argc, char **argv)
     auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
     if (!window)
         return 21;
+    window->setIcon(appIcon);
     windowController.attach(window);
     std::unique_ptr<LensVerification> backdrop;
     if (demo && args.contains("--lens-test"))
@@ -191,13 +183,12 @@ int main(int argc, char **argv)
         QTimer::singleShot(1400, &app,
                            [&]
                            {
-                               if (backdrop && materialRuntime.effectiveMode() == "liquid" &&
-                                   !desktopLens.available())
+                               if (backdrop && desktopLens.active() && !desktopLens.available())
                                {
                                    app.exit(24);
                                    return;
                                }
-                               if (backdrop && materialRuntime.effectiveMode() == "liquid")
+                               if (backdrop && desktopLens.active())
                                {
                                    const auto frame = desktopLens.image();
                                    int base = 0, total = 0;

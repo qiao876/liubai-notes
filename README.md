@@ -1,22 +1,24 @@
 # 留白笔记 · Liubai Notes
 
-Windows 桌面笔记软件，使用 C++17、Qt Quick 和 FluentUI。当前版本 **1.5.0**。
+Windows 桌面笔记软件，使用 C++17、Qt Quick 和 FluentUI。当前版本 **1.6.0**。
 
-![留白笔记白瓷材质](previews/notes-material-porcelain.png)
+![留白笔记荧光流体材质](previews/notes-material-fluorescent.png)
+
+[查看白瓷材质](previews/notes-material-porcelain.png)
 
 支持笔记搜索和自动保存、Markdown 编辑与预览、代码块、回收站、Ctrl / Shift 多选，以及每条笔记的倒计时和重复计时。
 
-1.5.0 增加深色模式、全局快捷键、计时暂停和继续、检查更新，以及图片、GIF、视频和文本的剪贴板复制粘贴。
+1.6.0 新增荧光流体材质和蓝色折角纸页图标。在“材质”菜单中选择荧光流体，再选择浅色、深色或跟随系统。材质和模式各自显示勾选状态。
 
 ## 使用
 
-运行本地构建的 **FluentNotes/FluentNotes.exe** 即可打开笔记。安装包位于 dist/FluentNotes-Setup-1.5.0-x64.exe，校验文件为同名 .sha256。
+运行本地构建的 **FluentNotes/FluentNotes.exe** 即可打开笔记。安装包位于 dist/FluentNotes-Setup-1.6.0-x64.exe，校验文件为同名 .sha256。
 
-直接[下载 1.5.0 Windows 安装包](https://github.com/qiao876/liubai-notes/releases/download/v1.5.0/FluentNotes-Setup-1.5.0-x64.exe) 或查看 [GitHub Releases](https://github.com/qiao876/liubai-notes/releases)。普通用户只需下载 .exe。升级前请从系统托盘完全退出旧版，安装到原目录。新版支持读取旧笔记，包含暂停计时时使用第 5 版格式。若要降级，请先保留升级前的 data 备份。
+直接[下载 1.6.0 Windows 安装包](https://github.com/qiao876/liubai-notes/releases/download/v1.6.0/FluentNotes-Setup-1.6.0-x64.exe) 或查看 [GitHub Releases](https://github.com/qiao876/liubai-notes/releases)。普通用户只需下载 .exe。升级前请从系统托盘完全退出旧版，安装到原目录。新版支持读取旧笔记，包含暂停计时时使用第 5 版格式。若要降级，请先保留升级前的 data 备份。
 
 笔记和设置保存在 **安装目录下的 data/**，请安装到当前用户可写的位置。升级与卸载保留数据。主文件缺失时优先校验并恢复本地备份。仅在两者均不存在时尝试迁移旧版用户目录中的笔记。快捷键、保存失败处理与恢复步骤见[使用说明](docs/USAGE.md)。Preview-Notes.cmd 使用内存示例，不读取或修改个人笔记。
 
-系统要求：Windows 10 / 11 x64。真实桌面液态玻璃需要 Windows 10 2004 或更高版本及可用 GPU；也可以选择白瓷材质，或使用 --software-rendering 启动。
+系统要求：Windows 10 / 11 x64。液态玻璃和荧光流体需要 Windows 10 2004 或更高版本及可用 GPU；也可以选择白瓷材质，或使用 --software-rendering 启动。
 
 ## 从源码构建
 
@@ -60,7 +62,7 @@ $ninja = 'C:\qiao\Qt\Tools\Ninja\ninja.exe'
 | notes-src/src/services/ | 笔记操作、存储、格式转换和设置 |
 | notes-src/src/app/ | 窗口、托盘、单实例及原生材质 |
 | notes-src/qml/ | 界面、样式和复用组件 |
-| notes-src/shaders/ | 液态玻璃着色器 |
+| notes-src/shaders/ | 液态玻璃与荧光流体着色器 |
 | notes-src/tests/ | 核心、界面与桌面渲染测试 |
 | scripts/、packaging/ | 依赖获取、运行库优化和安装打包 |
 | docs/ | 发布准备和第三方依赖说明 |

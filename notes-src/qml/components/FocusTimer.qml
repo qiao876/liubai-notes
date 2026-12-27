@@ -14,7 +14,7 @@ GlassPanel {
     visible: !!note.id && !note.deleted
     implicitHeight: twoRows ? 96 : 56
     radius: 12
-    glassOpacity: .87
+    glassOpacity: fluorescent ? .48 : .87
     topTint: note.notified ? (darkBackdrop ? "#45332b" : "#fff0e8") : darkBackdrop ? "#253447" : "#f6f9fe"
     bottomTint: topTint
     readonly property bool darkBackdrop: !!(host && host.darkBackdrop)

@@ -277,7 +277,14 @@ Item {
         anchors.fill: parent
         anchors.margins: 16
         radius: 16
-        glassOpacity: .89
+        glassOpacity: fluorescent ? (editor.darkBackdrop ? .55 : .59) : .89
+        readingHeight: {
+            if (!fluorescent)
+                return 0;
+            const view = editor.preview ? previewScroll : scroll;
+            const content = editor.preview ? previewScroll.contentHeight : body.contentHeight;
+            return view.y - y + Math.min(view.height, Math.max(28, content));
+        }
         z: -1
     }
     ColumnLayout {

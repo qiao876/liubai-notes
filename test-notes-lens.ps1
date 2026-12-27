@@ -22,7 +22,7 @@ try {
   if($process.ExitCode -ne 0 -or (Get-Item $log).Length -gt 0){Get-Content $log;throw "Lens capture failed: $mode ($($process.ExitCode))"}
   Write-Host "PASS real desktop lens: $mode"
  }
- foreach($material in @('porcelain','frost','liquid')) {
+ foreach($material in @('porcelain','frost','liquid','fluorescent')) {
   $log=Join-Path $PSScriptRoot "material-$material.log"
   $options='--demo --lens-test --material '+$material+' --capture "'+$PSScriptRoot+'/previews/notes-material-'+$material+'.png"'
   $process=Start-Process -FilePath "$PSScriptRoot/FluentNotes/FluentNotes.exe" -ArgumentList $options -WindowStyle Hidden -RedirectStandardError $log -PassThru

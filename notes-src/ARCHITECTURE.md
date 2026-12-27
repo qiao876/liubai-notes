@@ -100,3 +100,9 @@ NoteMedia 处理 UTF-8 文件和本地附件。媒体键由内容摘要和扩展
 MaterialSettings 分别保存材质和明暗主题。DesktopActions 管理 Windows 全局快捷键和手动更新检查。更新请求只接受正式版本号，API 限流时从 GitHub 最新发布页的跳转地址获取版本号。
 
 NoteService 以毫秒保存暂停时的剩余时间，暂停时清空截止时间，恢复时重算截止时间。存在暂停计时时使用第 5 版 JSON。剪贴板通过 NoteMedia 处理文件列表、图像和媒体数据，混合选区通过自定义格式保留 Markdown 原文。文件引用使用会话临时目录，粘贴时重新校验媒体内容。
+
+## 1.6.0 荧光流体与图标
+
+MaterialRuntime 让荧光流体和液态玻璃复用 DesktopLens。Main 提供共享动画时钟，窗口隐藏或最小化时暂停。GlassPanel 将主题和正文占用高度传入 LensMaterial，荧光着色器依据这些值调整液体在文字区和留白区的强度。菜单使用两个独立的 ButtonGroup，材质与明暗模式分别选中。
+
+主图标通过 Windows 资源和 Qt 资源提供给程序、窗口及快捷方式，托盘使用简化图标。安装程序使用同一主图标。

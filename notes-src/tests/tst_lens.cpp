@@ -109,6 +109,19 @@ class LensTests : public QObject
         auto *codeButton = find(window->contentItem(), "insertCodeButton");
         QVERIFY(editor && codeButton && codeButton->isEnabled());
         QVERIFY(!editor->property("preview").toBool());
+        QVERIFY(materials.setMode("fluorescent"));
+        QCOMPARE(materialRuntime.effectiveMode(), QString("fluorescent"));
+        const auto stamp = window->property("phase").toDouble();
+        QTRY_VERIFY(window->property("phase").toDouble() > stamp + .2);
+        const auto frameA = window->grabWindow();
+        QTest::qWait(380);
+        const auto frameB = window->grabWindow();
+        QVERIFY(frameA.copy(0, 0, 250, 200) != frameB.copy(0, 0, 250, 200));
+        const QRect center(window->width() * .55, window->height() * .55, 120, 90);
+        QVERIFY(frameA.copy(center) != frameB.copy(center));
+        QVERIFY(materials.setMode("liquid"));
+        QCOMPARE(materialRuntime.effectiveMode(), QString("liquid"));
+        QTest::qWait(200);
         const auto beforeMenu = window->grabWindow();
         QTest::mouseClick(
             window, Qt::LeftButton, Qt::NoModifier,
@@ -213,19 +226,26 @@ class LensTests : public QObject
         const auto savedGeometry = window->geometry();
         for (int repeat = 0; repeat < 2; ++repeat)
         {
-            for (const auto &mode : QStringList{"porcelain", "frost", "liquid"})
+            for (const auto &mode : QStringList{"porcelain", "frost", "liquid", "fluorescent"})
             {
                 QVERIFY(materials.setMode(mode));
                 QCOMPARE(materialRuntime.effectiveMode(), mode);
+                QVERIFY(materials.setTheme("light"));
+                QTRY_VERIFY(!window->property("darkBackdrop").toBool());
+                const auto day = window->grabWindow();
+                QVERIFY(materials.setTheme("dark"));
+                QTRY_VERIFY(window->property("darkBackdrop").toBool());
+                QVERIFY(day != window->grabWindow());
+                const bool usesLens = mode == "liquid" || mode == "fluorescent";
 #ifdef Q_OS_WIN
                 DWORD affinity = 0;
                 QVERIFY(
                     GetWindowDisplayAffinity(reinterpret_cast<HWND>(window->winId()), &affinity));
-                QCOMPARE(affinity, mode == "liquid" ? DWORD(0x11) : DWORD(0));
+                QCOMPARE(affinity, usesLens ? DWORD(0x11) : DWORD(0));
 #endif
                 QCOMPARE(window->geometry(), savedGeometry);
                 QCOMPARE(service.get(selected)["body"], savedBody);
-                if (mode == "liquid")
+                if (usesLens)
                 {
                     QVERIFY(lens.active());
                     QTRY_VERIFY(lens.available());

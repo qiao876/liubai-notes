@@ -940,7 +940,7 @@ class SelectionTests : public QObject
         QVERIFY(materialMenu);
         const auto originalBody = service.get(window->property("selectedId").toString())["body"];
         const auto originalId = window->property("selectedId");
-        for (const auto &mode : QStringList{"frost", "liquid", "porcelain", "porcelain"})
+        for (const auto &mode : QStringList{"frost", "liquid", "fluorescent", "porcelain", "porcelain"})
         {
             clickItem(materialButton);
             QTRY_VERIFY(materialMenu->property("visible").toBool());
@@ -955,6 +955,25 @@ class SelectionTests : public QObject
             QTRY_VERIFY(materialMenu->property("visible").toBool());
             option = find(window->contentItem(), "material_" + mode);
             QVERIFY(option->property("checked").toBool());
+            auto *theme = find(window->contentItem(), "theme_" + materials.theme());
+            QVERIFY(theme && theme->property("checked").toBool());
+            QTest::keyClick(window, Qt::Key_Escape);
+            QTRY_VERIFY(!materialMenu->property("visible").toBool());
+        }
+        for (const auto &theme : QStringList{"light", "dark", "system"})
+        {
+            clickItem(materialButton);
+            QTRY_VERIFY(materialMenu->property("visible").toBool());
+            auto *option = find(window->contentItem(), "theme_" + theme);
+            QVERIFY(option);
+            clickItem(option);
+            QTRY_VERIFY(!materialMenu->property("visible").toBool());
+            QCOMPARE(materials.theme(), theme);
+            clickItem(materialButton);
+            QTRY_VERIFY(materialMenu->property("visible").toBool());
+            QVERIFY(option->property("checked").toBool());
+            auto *material = find(window->contentItem(), "material_porcelain");
+            QVERIFY(material && material->property("checked").toBool());
             QTest::keyClick(window, Qt::Key_Escape);
             QTRY_VERIFY(!materialMenu->property("visible").toBool());
         }

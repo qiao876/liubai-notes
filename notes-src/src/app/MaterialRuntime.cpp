@@ -27,13 +27,14 @@ void MaterialRuntime::apply()
     auto mode = m_settings.mode();
     m_error.clear();
     // End capture and remove exclusion before enabling another window material.
-    if (mode != "liquid" || !m_liquidAllowed)
+    const bool usesLens = mode == "liquid" || mode == "fluorescent";
+    if (!usesLens || !m_liquidAllowed)
         m_lens.detach();
     m_glass->setBackdropEnabled(false);
-    if (mode == "liquid" && (!m_liquidAllowed || (!m_lens.active() && !m_lens.attach(m_window))))
+    if (usesLens && (!m_liquidAllowed || (!m_lens.active() && !m_lens.attach(m_window))))
     {
         mode = "frost";
-        m_error = QStringLiteral("当前环境无法启用液态玻璃，已使用柔雾玻璃。");
+        m_error = QStringLiteral("当前环境无法启用桌面折射，已使用柔雾玻璃。");
     }
     if (mode == "frost")
         m_glass->setBackdropEnabled(true);

@@ -27,10 +27,13 @@ try{
  if((Get-FileHash "$installDir/FluentNotes.exe").Hash -ne (Get-FileHash "$workspace/FluentNotes/FluentNotes.exe").Hash){throw 'Installed program differs from release'}
  if((Get-Item -LiteralPath "$installDir/FluentNotes.exe").VersionInfo.ProductVersion -ne $version){throw 'Installed program version mismatch'}
  if((Get-ItemProperty -LiteralPath $registry).DisplayVersion -ne $version){throw 'Installed registration version mismatch'}
- foreach($required in @('Qt6Multimedia.dll','qml/QtMultimedia/qmldir','multimedia/windowsmediaplugin.dll','imageformats/qgif.dll','imageformats/qjpeg.dll','licenses/Qt/sbom/qtmultimedia-6.10.1.spdx.json','Qt6QuickDialogs2.dll','qml/QtQuick/Dialogs/qmldir','使用说明.md','LICENSE','docs/THIRD_PARTY_NOTICES.md','docs/DEPENDENCY_SOURCES.md','licenses/FluentUI/LGPL-2.1.txt','licenses/Qt/LGPL-3.0-only.txt','licenses/MinGW/gcc/COPYING.RUNTIME')){
+ foreach($required in @('Qt6Multimedia.dll','qml/QtMultimedia/qmldir','multimedia/windowsmediaplugin.dll','imageformats/qgif.dll','imageformats/qjpeg.dll','imageformats/qico.dll','licenses/Qt/sbom/qtmultimedia-6.10.1.spdx.json','Qt6QuickDialogs2.dll','qml/QtQuick/Dialogs/qmldir','使用说明.md','LICENSE','docs/THIRD_PARTY_NOTICES.md','docs/DEPENDENCY_SOURCES.md','licenses/FluentUI/LGPL-2.1.txt','licenses/Qt/LGPL-3.0-only.txt','licenses/MinGW/gcc/COPYING.RUNTIME')){
   if(!(Test-Path -LiteralPath (Join-Path $installDir $required))){throw "Missing installed license: $required"}
  }
  if(Test-Path -LiteralPath "$installDir/qml/FluentUI/Font/FluentIcons.ttf"){throw 'Installer contains the removed bundled font'}
+ $icon=[System.Drawing.Icon]::ExtractAssociatedIcon("$installDir/FluentNotes.exe")
+ if(!$icon -or $icon.Size.IsEmpty){throw "Missing Windows application icon"}
+ $icon.Dispose()
  $env:PATH="$env:SystemRoot\System32;$env:SystemRoot";$env:QT_FORCE_STDERR_LOGGING='1'
  $app=Start-Process -FilePath "$installDir/FluentNotes.exe" -ArgumentList '--demo','--software-rendering','--capture',('"'+$testRoot+'/installed.png"') -WindowStyle Hidden -RedirectStandardError "$testRoot/runtime.log" -PassThru
  if(!$app.WaitForExit(20000)){throw 'Installed demo timed out'}
@@ -43,7 +46,7 @@ try{
  $fixtureHash=(Get-FileHash -LiteralPath $fixture).Hash
  $backupHash=(Get-FileHash -LiteralPath $backup).Hash
  $appearance=Join-Path $installDir "data/appearance.json"
- '{"version":1,"material":"frost"}' | Set-Content -LiteralPath $appearance -Encoding utf8
+ '{"version":1,"material":"fluorescent","theme":"light"}' | Set-Content -LiteralPath $appearance -Encoding utf8
  $appearanceHash=(Get-FileHash -LiteralPath $appearance).Hash
  New-Item -ItemType Directory -Force -Path "$installDir/qml/QtQuick/Controls/Fusion" | Out-Null
  Set-Content -LiteralPath "$installDir/qml/QtQuick/Controls/Fusion/obsolete.txt" -Value 'old unused runtime'

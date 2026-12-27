@@ -25,6 +25,7 @@ OutputBaseFilename=FluentNotes-Setup-{#AppVersion}-x64
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+SetupIconFile=..\notes-src\src\app\liubai.ico
 UninstallDisplayIcon={app}\FluentNotes.exe
 CloseApplications=no
 RestartApplications=no

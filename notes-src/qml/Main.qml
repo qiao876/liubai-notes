@@ -69,7 +69,7 @@ ApplicationWindow {
     minimumWidth: 720
     minimumHeight: 520
     visible: true
-    title: "留白笔记 · Fluent Notes"
+    title: "留白笔记"
     color: "transparent"
     flags: Qt.Window | Qt.FramelessWindowHint
     font.family: "Microsoft YaHei UI"
@@ -352,10 +352,18 @@ ApplicationWindow {
     }
     property bool nativeGlassActive: false
     property var desktopCapture: null
+    readonly property bool fluorescent: materialMode === "fluorescent"
+    property real phase: 0
+    Timer {
+        interval: 33
+        repeat: true
+        running: app.fluorescent && app.visible && app.visibility !== Window.Minimized && !!(app.desktopCapture && app.desktopCapture.available)
+        onTriggered: app.phase += .033
+    }
     readonly property bool darkBackdrop: {
         if (materials.theme !== "system")
             return materials.theme === "dark";
-        if (materialMode === "liquid" && desktopCapture && desktopCapture.available)
+        if ((materialMode === "liquid" || fluorescent) && desktopCapture && desktopCapture.available)
             return desktopCapture.backgroundDark;
         return Application.styleHints.colorScheme === Qt.Dark;
     }
@@ -427,7 +435,7 @@ ApplicationWindow {
             bottomRightRadius: app.narrow && !app.windowMaximized ? 20 : 0
             topTint: app.colors.canvas
             bottomTint: topTint
-            glassOpacity: .62
+            glassOpacity: app.fluorescent ? (app.darkBackdrop ? .35 : .29) : .62
             visible: !app.narrow || !app.mobileEditor
             Layout.preferredWidth: app.narrow ? app.width : Math.min(360, app.width * 0.31)
             Layout.fillHeight: true
@@ -458,11 +466,8 @@ ApplicationWindow {
                             width: 190
                             padding: 6
                             y: parent.height + 4
-                            onAboutToShow: {
-                                porcelainMaterial.checked = app.materialMode === "porcelain";
-                                frostMaterial.checked = app.materialMode === "frost";
-                                liquidMaterial.checked = app.materialMode === "liquid";
-                            }
+                            ButtonGroup { id: materialGroup }
+                            ButtonGroup { id: themeGroup }
                             background: GlassPanel {
                                 radius: 12
                                 glassOpacity: .97
@@ -470,28 +475,36 @@ ApplicationWindow {
                                 bottomTint: app.colors.popupBottom
                             }
                             GlassMenuItem {
-                                id: porcelainMaterial
+                                checked: app.materialMode === "porcelain"
                                 objectName: "material_porcelain"
                                 text: "白瓷"
                                 checkable: true
-                                autoExclusive: true
+                                ButtonGroup.group: materialGroup
                                 onTriggered: materials.setMode("porcelain")
                             }
                             GlassMenuItem {
-                                id: frostMaterial
+                                checked: app.materialMode === "frost"
                                 objectName: "material_frost"
                                 text: "柔雾玻璃"
                                 checkable: true
-                                autoExclusive: true
+                                ButtonGroup.group: materialGroup
                                 onTriggered: materials.setMode("frost")
                             }
                             GlassMenuItem {
-                                id: liquidMaterial
+                                checked: app.materialMode === "liquid"
                                 objectName: "material_liquid"
                                 text: "液态玻璃"
                                 checkable: true
-                                autoExclusive: true
+                                ButtonGroup.group: materialGroup
                                 onTriggered: materials.setMode("liquid")
+                            }
+                            GlassMenuItem {
+                                checked: app.materialMode === "fluorescent"
+                                objectName: "material_fluorescent"
+                                text: "荧光流体"
+                                checkable: true
+                                ButtonGroup.group: materialGroup
+                                onTriggered: materials.setMode("fluorescent")
                             }
                             MenuSeparator {}
                             Repeater {
@@ -515,6 +528,7 @@ ApplicationWindow {
                                     text: modelData.label
                                     checkable: true
                                     checked: materials.theme === modelData.mode
+                                    ButtonGroup.group: themeGroup
                                     onTriggered: materials.setTheme(modelData.mode)
                                 }
                             }
@@ -639,7 +653,7 @@ ApplicationWindow {
                         radius: 10
                         topTint: app.selectedIds.includes(entry.id) ? app.colors.selectionTop : app.colors.panelTop
                         bottomTint: app.selectedIds.includes(entry.id) ? app.colors.selectionBottom : app.colors.panelBottom
-                        glassOpacity: .83
+                        glassOpacity: app.fluorescent ? .62 : .83
                         border.width: app.selectedId === entry.id && app.selectedIds.length > 1 ? 2 : 1
                         border.color: app.selectedIds.includes(entry.id) ? app.colors.selectedOutline : app.colors.outline
                         ColumnLayout {
@@ -691,7 +705,7 @@ ApplicationWindow {
                 }
                 Text {
                     objectName: "saveStatus"
-                    text: app.demo ? "示例模式 · 不写入文件" : !service.writable ? "只读 · 已停止写入" : service.error ? (service.dirty ? "保存失败 · Ctrl+S 重试" : "操作失败 · 更改未生效") : service.dirty ? "正在保存…" : "已自动保存 · 本机存储"
+                    text: app.demo ? "示例笔记 · 关闭后清空" : !service.writable ? "只读 · 已停止写入" : service.error ? (service.dirty ? "保存失败 · Ctrl+S 重试" : "操作失败 · 更改未生效") : service.dirty ? "正在保存…" : "已自动保存 · 本机存储"
                     color: app.colors.mutedText
                     font.pixelSize: 11
                 }

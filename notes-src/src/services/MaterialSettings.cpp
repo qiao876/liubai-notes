@@ -31,7 +31,7 @@ MaterialSettings::MaterialSettings(QString path, QObject *parent)
 }
 bool MaterialSettings::valid(const QString &mode)
 {
-    return mode == "porcelain" || mode == "frost" || mode == "liquid";
+    return mode == "porcelain" || mode == "frost" || mode == "liquid" || mode == "fluorescent";
 }
 void MaterialSettings::setError(const QString &message)
 {
