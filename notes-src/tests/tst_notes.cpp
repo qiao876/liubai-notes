@@ -14,6 +14,98 @@ class Tests : public QObject
 {
     Q_OBJECT
   private slots:
+    void manageNotesAndMigrateV2()
+    {
+        QTemporaryDir dir;
+        const auto path = dir.filePath("notes.json");
+        QFile source(path);
+        QVERIFY(source.open(QIODevice::WriteOnly));
+        source.write(
+            R"({"version":2,"notes":[{"id":"old","title":"Z","body":"old body","updated":"2025-01-01T00:00:00Z","deadline":"","deleted":false,"notified":false,"durationSeconds":0,"totalCycles":1,"completedCycles":0,"preview":true}]})");
+        source.close();
+        NoteService service(path);
+        QVERIFY(service.writable());
+        QVERIFY(!service.get("old")["pinned"].toBool());
+        QVERIFY(service.get("old")["tags"].toStringList().isEmpty());
+        const auto id = service.create();
+        QVERIFY(service.edit(id, "A", "first"));
+        QVERIFY(service.setTags("old", QStringLiteral(" Git, git，工作 , C++ ")));
+        QVERIFY(!service.setTags("old", QString(25, 'x')));
+        QVERIFY(!service.setTags("old", "1,2,3,4,5,6,7,8,9,10,11,12,13"));
+        QVERIFY(service.setPinned("old", true));
+        QVERIFY(service.setSortMode("title"));
+        QCOMPARE(service.notes().first().toMap()["id"].toString(), "old");
+        NoteService reopened(path);
+        QCOMPARE(reopened.sortMode(), "title");
+        QCOMPARE(reopened.get("old")["tags"].toStringList(),
+                 (QStringList{"Git", QStringLiteral("工作"), "C++"}));
+        QVERIFY(reopened.get("old")["preview"].toBool());
+        QVERIFY(reopened.get("old")["pinned"].toBool());
+        QVERIFY(reopened.setPinned("old", false));
+        QCOMPARE(reopened.notes().first().toMap()["id"].toString(), id);
+        QVERIFY(reopened.setSortMode("updated"));
+        QVERIFY(reopened.edit("old", "Z", "new body"));
+        QCOMPARE(reopened.notes().first().toMap()["id"].toString(), "old");
+        QVERIFY(reopened.setSortMode("created"));
+        QCOMPARE(reopened.notes().first().toMap()["id"].toString(), id);
+        QVERIFY(reopened.remove("old"));
+        QVERIFY(!reopened.setTags("old", "test"));
+        QVERIFY(reopened.restore("old"));
+        QVERIFY(reopened.setTags("old", ""));
+        QVERIFY(reopened.get("old")["tags"].toStringList().isEmpty());
+    }
+    void backupRestoreAndSafety()
+    {
+        QTemporaryDir dir;
+        const auto path = dir.filePath("notes.json");
+        const auto backup = QUrl::fromLocalFile(dir.filePath("export.json"));
+        NoteService s(path);
+        const auto id = s.create();
+        QVERIFY(s.setPinned(id, true));
+        QVERIFY(s.setTags(id, "git"));
+        QVERIFY(s.edit(id, "title", "snapshot"));
+        QVERIFY(s.exportBackup(backup));
+        QVERIFY(!s.exportBackup(backup));
+        QVERIFY(!s.exportBackup(QUrl::fromLocalFile(path)));
+        QVERIFY(s.edit(id, "title", "draft"));
+        QVERIFY(!s.exportBackup(QUrl("https://example.com/test.json")));
+        QCOMPARE(s.prepareRestore(backup), 1);
+        s.cancelRestore();
+        QVERIFY(!s.confirmRestore());
+        QCOMPARE(s.get(id)["body"].toString(), "draft");
+        QCOMPARE(s.prepareRestore(backup), 1);
+        QVERIFY(s.confirmRestore());
+        QCOMPARE(s.get(id)["body"].toString(), "snapshot");
+        const QDir history(s.backupFolder().toLocalFile());
+        const auto files = history.entryList({"*.json"}, QDir::Files);
+        QCOMPARE(files.size(), 1);
+        QCOMPARE(NoteService(history.filePath(files.first())).get(id)["body"].toString(), "draft");
+        QVERIFY(s.edit(id, "title", "latest"));
+        QCOMPARE(s.prepareRestore(QUrl::fromLocalFile(path + ".bak")), 1);
+        QVERIFY(s.confirmRestore());
+        QCOMPARE(s.get(id)["body"].toString(), "draft");
+        QVERIFY(s.get(id)["pinned"].toBool());
+        QVERIFY(s.edit(id, "title", "protected"));
+        QVERIFY(s.flush());
+        QVERIFY(QFile::remove(path + ".bak"));
+        QVERIFY(QDir().mkdir(path + ".bak"));
+        QCOMPARE(s.prepareRestore(backup), 1);
+        QVERIFY(!s.confirmRestore());
+        QCOMPARE(s.get(id)["body"].toString(), "protected");
+        QCOMPARE(NoteService(path).get(id)["body"].toString(), "protected");
+        QFile damaged(path);
+        QVERIFY(damaged.open(QIODevice::WriteOnly));
+        damaged.write("damaged");
+        damaged.close();
+        NoteService readOnly(path);
+        QVERIFY(!readOnly.writable());
+        QCOMPARE(readOnly.prepareRestore(QUrl::fromLocalFile(path)), -1);
+        QCOMPARE(readOnly.prepareRestore(backup), 1);
+        QVERIFY(readOnly.confirmRestore());
+        QVERIFY(readOnly.writable());
+        QCOMPARE(readOnly.get(id)["body"].toString(), "snapshot");
+        QCOMPARE(history.entryList({"*.damaged"}, QDir::Files).size(), 1);
+    }
     void materialPreferencePersists()
     {
         QTemporaryDir dir;

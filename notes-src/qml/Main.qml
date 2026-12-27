@@ -33,6 +33,33 @@ ApplicationWindow {
         windowController.toggleMaximized();
     }
     property string query: ""
+    property string tagFilter: ""
+    readonly property var availableTags: {
+        const tags = new Map();
+        for (const note of service.notes) {
+            if (note.deleted !== trash)
+                continue;
+            for (const tag of note.tags)
+                tags.set(tag.toLowerCase(), tag);
+        }
+        return Array.from(tags.values()).sort((a, b) => a.localeCompare(b));
+    }
+    function revealSelection() {
+        const index = visibleNotes.findIndex(n => n.id === selectedId);
+        if (index >= 0)
+            noteList.positionViewAtIndex(index, ListView.Contain);
+    }
+    onVisibleNotesChanged: {
+        if (service.sortMode !== "created" && selectedId)
+            Qt.callLater(app.revealSelection);
+    }
+    function resetAfterRestore() {
+        trash = false;
+        tagFilter = "";
+        query = "";
+        mobileEditor = false;
+        resetScope();
+    }
     property bool narrow: width < 900
     property string pendingPurgeId: ""
     property string pendingPurgeTitle: ""
@@ -69,7 +96,12 @@ ApplicationWindow {
     function filteredNotes() {
         const q = query.toLowerCase();
         const keep = q ? new Set(selectedIds) : null;
-        return service.notes.filter(n => n.deleted === trash && (!q || keep.has(n.id) || (n.title + "\n" + n.body).toLowerCase().includes(q)));
+        const tag = tagFilter.toLowerCase();
+        return service.notes.filter(n => {
+            if (n.deleted !== trash || (tag && !n.tags.some(t => t.toLowerCase() === tag)))
+                return false;
+            return !q || keep.has(n.id) || (n.title + "\n" + n.body).toLowerCase().includes(q);
+        });
     }
     function actionIds() {
         const visible = new Set(visibleNotes.map(n => n.id));
@@ -102,7 +134,17 @@ ApplicationWindow {
         mobileEditor = selectedId !== "" && wasOpen;
         noteList.positionViewAtBeginning();
     }
-    onTrashChanged: resetScope()
+    onTrashChanged: {
+        tagFilter = "";
+        resetScope();
+    }
+    onTagFilterChanged: resetScope()
+    Connections {
+        target: app.service
+        function onSortChanged() {
+            Qt.callLater(app.revealSelection);
+        }
+    }
     onQueryChanged: resetScope()
     function clickNote(id, modifiers) {
         const visible = visibleNotes.map(n => n.id);
@@ -247,9 +289,10 @@ ApplicationWindow {
         const id = service.create();
         if (id) {
             trash = false;
+            tagFilter = "";
             query = "";
             select(id);
-            noteList.positionViewAtBeginning();
+            Qt.callLater(app.revealSelection);
         }
     }
     function openReminder(ids) {
@@ -260,6 +303,7 @@ ApplicationWindow {
             if (!target.id || target.deleted || !target.deadline || !target.completedCycles)
                 continue;
             trash = false;
+            tagFilter = "";
             query = "";
             select(id);
             noteList.positionViewAtIndex(visibleNotes.findIndex(n => n.id === id), ListView.Contain);
@@ -462,17 +506,72 @@ ApplicationWindow {
                 }
                 RowLayout {
                     GlassButton {
+                        horizontalPadding: 8
                         text: "全部笔记"
                         accent: !app.trash
                         onClicked: app.trash = false
                     }
                     GlassButton {
+                        horizontalPadding: 8
                         text: "回收站"
                         accent: app.trash
                         onClicked: app.trash = true
                     }
                     Item {
                         Layout.fillWidth: true
+                    }
+                    NoteManagement {
+                        service: app.service
+                        demo: app.demo
+                        onRestored: app.resetAfterRestore()
+                    }
+                }
+                GlassButton {
+                    id: tagButton
+                    objectName: "tagFilterButton"
+                    Layout.fillWidth: true
+                    visible: app.availableTags.length > 0 || app.tagFilter !== ""
+                    accent: app.tagFilter !== ""
+                    text: app.tagFilter ? "标签 · " + app.tagFilter + " ▾" : "全部标签 ▾"
+                    contentItem: Text {
+                        text: tagButton.text
+                        color: tagButton.textColor
+                        font: tagButton.font
+                        textFormat: Text.PlainText
+                        elide: Text.ElideRight
+                        horizontalAlignment: Text.AlignLeft
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                    onClicked: tagsPopup.open()
+                    Popup {
+                        id: tagsPopup
+                        width: tagButton.width
+                        y: tagButton.height + 4
+                        padding: 6
+                        modal: true
+                        height: Math.min(230, 12 + tagList.count * 34)
+                        background: GlassPanel {
+                            glassOpacity: .97
+                            radius: 12
+                        }
+                        contentItem: ListView {
+                            id: tagList
+                            clip: true
+                            model: ["", ...app.availableTags]
+                            ScrollBar.vertical: ScrollBar {}
+                            delegate: GlassMenuItem {
+                                required property string modelData
+                                objectName: "tagOption_" + modelData
+                                width: tagList.width
+                                text: modelData || "全部标签"
+                                checkable: true
+                                checked: app.tagFilter.toLowerCase() === modelData.toLowerCase()
+                                onTriggered: {
+                                    app.tagFilter = modelData;
+                                    tagsPopup.close();
+                                }
+                            }
+                        }
                     }
                 }
                 ListView {
@@ -509,7 +608,7 @@ ApplicationWindow {
                             spacing: 6
                             Text {
                                 font.pixelSize: 14
-                                text: entry.title || "未命名笔记"
+                                text: (entry.pinned && !app.trash ? "置顶 · " : "") + (entry.title || "未命名笔记")
                                 textFormat: Text.PlainText
                                 Layout.fillWidth: true
                                 elide: Text.ElideRight
@@ -525,7 +624,10 @@ ApplicationWindow {
                                 font.pixelSize: 12
                             }
                             Text {
-                                text: entry.notified ? "● 倒计时已结束" : entry.deadline > 0 ? "◷ 第 " + (entry.completedCycles + 1) + "/" + entry.totalCycles + " 次计时中" : entry.updated || ""
+                                Layout.fillWidth: true
+                                textFormat: Text.PlainText
+                                elide: Text.ElideRight
+                                text: entry.notified ? "● 倒计时已结束" : entry.deadline > 0 ? "◷ 第 " + (entry.completedCycles + 1) + "/" + entry.totalCycles + " 次计时中" : (entry.updated || "") + (entry.tags && entry.tags.length ? " · " + entry.tags.join(" · ") : "")
                                 color: entry.notified ? (app.darkBackdrop ? "#e9bea5" : "#9a6b47") : app.colors.mutedText
                                 font.pixelSize: 11
                             }
@@ -542,7 +644,7 @@ ApplicationWindow {
                         objectName: "emptyListMessage"
                         anchors.centerIn: parent
                         visible: noteList.count === 0
-                        text: !service.writable ? "无法读取笔记" : app.query ? "没有匹配的笔记" : app.trash ? "回收站是空的" : "还没有笔记，写下第一句话吧。"
+                        text: !service.writable ? "无法读取笔记" : app.query || app.tagFilter ? "没有匹配的笔记" : app.trash ? "回收站是空的" : "还没有笔记，写下第一句话吧。"
                         color: app.colors.mutedText
                         font.pixelSize: 12
                     }
@@ -565,6 +667,10 @@ ApplicationWindow {
             noteId: app.selectedId
             compact: app.narrow
             onBackRequested: app.mobileEditor = false
+            onMetadataChanged: {
+                app.ensureSelection(0);
+                Qt.callLater(app.revealSelection);
+            }
             onPurgeRequested: app.requestPurge()
             onTransferRequested: function (restore) {
                 app.transferNote(restore);

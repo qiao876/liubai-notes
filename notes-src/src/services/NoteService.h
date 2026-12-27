@@ -2,6 +2,7 @@
 #include "NoteRepository.h"
 #include <QObject>
 #include <QTimer>
+#include <QUrl>
 #include <QVariantList>
 class NoteService final : public QObject
 {
@@ -11,6 +12,8 @@ class NoteService final : public QObject
     Q_PROPERTY(bool dirty READ dirty NOTIFY changed)
     Q_PROPERTY(bool writable READ writable NOTIFY changed)
     Q_PROPERTY(qint64 now READ now NOTIFY tick)
+    Q_PROPERTY(QString sortMode READ sortMode NOTIFY sortChanged)
+    Q_PROPERTY(QUrl rollingBackup READ rollingBackup CONSTANT)
   public:
     explicit NoteService(QString path, bool demo = false, QObject *parent = nullptr);
     QVariantList notes() const;
@@ -22,6 +25,16 @@ class NoteService final : public QObject
     Q_INVOKABLE QVariantMap get(const QString &id) const;
     Q_INVOKABLE bool edit(const QString &id, const QString &title, const QString &body);
     Q_INVOKABLE bool setPreview(const QString &id, bool preview);
+    QString sortMode() const { return m_sortMode; }
+    Q_INVOKABLE bool setSortMode(const QString &mode);
+    Q_INVOKABLE bool setPinned(const QString &id, bool pinned);
+    Q_INVOKABLE bool setTags(const QString &id, const QString &text);
+    QUrl backupFolder() const;
+    QUrl rollingBackup() const { return QUrl::fromLocalFile(m_repository.path() + ".bak"); }
+    Q_INVOKABLE bool exportBackup(const QUrl &url);
+    Q_INVOKABLE int prepareRestore(const QUrl &url);
+    Q_INVOKABLE bool confirmRestore();
+    Q_INVOKABLE void cancelRestore();
     Q_INVOKABLE bool remove(const QString &id);
     Q_INVOKABLE bool restore(const QString &id);
     Q_INVOKABLE bool purge(const QString &id);
@@ -33,6 +46,7 @@ class NoteService final : public QObject
     void check(const QDateTime &time);
   signals:
     void changed();
+    void sortChanged();
     void tick();
     void due(QString title, QStringList noteIds);
 
@@ -43,6 +57,10 @@ class NoteService final : public QObject
     void commit();
     NoteRepository m_repository;
     QList<Note> m_notes;
+    QList<Note> m_restoreNotes;
+    bool m_restoreReady = false;
+    QString m_sortMode = "created";
+    QString preferencesPath() const;
     QTimer m_save, m_clock;
     bool m_demo, m_readable = true, m_dirty = false;
     QString m_error;

@@ -27,7 +27,7 @@ try{
  if((Get-FileHash "$installDir/FluentNotes.exe").Hash -ne (Get-FileHash "$workspace/FluentNotes/FluentNotes.exe").Hash){throw 'Installed program differs from release'}
  if((Get-Item -LiteralPath "$installDir/FluentNotes.exe").VersionInfo.ProductVersion -ne $version){throw 'Installed program version mismatch'}
  if((Get-ItemProperty -LiteralPath $registry).DisplayVersion -ne $version){throw 'Installed registration version mismatch'}
- foreach($required in @('使用说明.md','LICENSE','docs/THIRD_PARTY_NOTICES.md','docs/DEPENDENCY_SOURCES.md','licenses/FluentUI/LGPL-2.1.txt','licenses/Qt/LGPL-3.0-only.txt','licenses/MinGW/gcc/COPYING.RUNTIME')){
+ foreach($required in @('Qt6QuickDialogs2.dll','qml/QtQuick/Dialogs/qmldir','使用说明.md','LICENSE','docs/THIRD_PARTY_NOTICES.md','docs/DEPENDENCY_SOURCES.md','licenses/FluentUI/LGPL-2.1.txt','licenses/Qt/LGPL-3.0-only.txt','licenses/MinGW/gcc/COPYING.RUNTIME')){
   if(!(Test-Path -LiteralPath (Join-Path $installDir $required))){throw "Missing installed license: $required"}
  }
  if(Test-Path -LiteralPath "$installDir/qml/FluentUI/Font/FluentIcons.ttf"){throw 'Installer contains the removed bundled font'}

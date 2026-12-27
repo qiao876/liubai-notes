@@ -57,6 +57,63 @@ class SelectionTests : public QObject
         return nullptr;
     }
   private slots:
+    void managementControls()
+    {
+        TestWindow ui;
+        const auto a = ui.service.create(), b = ui.service.create();
+        QVERIFY(ui.service.edit(a, "Alpha", "git"));
+        QVERIFY(ui.service.edit(b, "Beta", "git"));
+        auto *window = ui.open();
+        QVERIFY(window);
+        window->resize(900, 520);
+        auto *root = window->contentItem();
+        auto *list = find(root, "notesList");
+        QVERIFY(list);
+        QTRY_VERIFY(list->height() < 400);
+        auto click = [&](const QString &name)
+        {
+            window->grabWindow();
+            auto *item = find(root, name);
+            QVERIFY2(item && item->isVisible(), qPrintable(name));
+            const auto point = item->mapToScene(item->boundingRect().center()).toPoint();
+            QVERIFY(QRect(QPoint(), window->size()).contains(point));
+            QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, point);
+            QTest::qWait(120);
+        };
+        click("managementButton");
+        click("sort_title");
+        QCOMPARE(ui.service.sortMode(), "title");
+        QCOMPARE(ui.service.notes().first().toMap()["id"].toString(), a);
+        QCOMPARE(window->property("selectedId").toString(), b);
+        click("pinNoteButton");
+        QVERIFY(ui.service.get(b)["pinned"].toBool());
+        QCOMPARE(ui.service.notes().first().toMap()["id"].toString(), b);
+        click("editTagsButton");
+        auto *field = find(root, "tagField");
+        QVERIFY(field);
+        field->setProperty("text", QStringLiteral("工作，Git"));
+        click("saveTagsButton");
+        QCOMPARE(ui.service.get(b)["tags"].toStringList().size(), 2);
+        click("tagFilterButton");
+        click("tagOption_Git");
+        QCOMPARE(window->property("tagFilter").toString(), "Git");
+        QCOMPARE(list->property("count").toInt(), 1);
+        window->setProperty("query", "git");
+        QCOMPARE(list->property("count").toInt(), 1);
+        const auto file = QUrl::fromLocalFile(ui.dir.filePath("export.json"));
+        QVERIFY(ui.service.exportBackup(file));
+        QVERIFY(ui.service.edit(b, "new", "changed"));
+        auto *management = find(root, "managementButton");
+        QVERIFY(management);
+        QVERIFY(QMetaObject::invokeMethod(management, "prepare", Q_ARG(QVariant, QVariant(file))));
+        QTRY_VERIFY(find(root, "confirmRestoreButton"));
+        click("confirmRestoreButton");
+        QCOMPARE(ui.service.get(b)["body"].toString(), "git");
+        QCOMPARE(window->property("tagFilter").toString(), "");
+        QCOMPARE(window->property("query").toString(), "");
+        QCOMPARE(list->property("count").toInt(), 2);
+        QCOMPARE(find(root, "noteBody")->property("text").toString(), "git");
+    }
     void editSearchResultAndTransfer()
     {
         TestWindow ui;
@@ -260,14 +317,20 @@ class SelectionTests : public QObject
         auto *repeats = find(root, "timerRepeats");
         auto *start = find(root, "startTimerButton");
         auto *stop = find(root, "stopTimerButton");
-        QVERIFY(list && body && panel && summary && duration && minutes && repeats && start && stop);
+        QVERIFY(list && body && panel && summary && duration && minutes && repeats && start &&
+                stop);
         QTRY_COMPARE(list->isVisible(), viewport.width() >= 900);
-        QTRY_VERIFY(panel->mapToScene(panel->boundingRect().bottomRight()).y() <= viewport.height());
+        QTRY_VERIFY(panel->mapToScene(panel->boundingRect().bottomRight()).y() <=
+                    viewport.height());
         window->grabWindow();
 
-        const auto rect = [](QQuickItem *item) { return item->mapRectToScene(item->boundingRect()); };
+        const auto rect = [](QQuickItem *item)
+        { return item->mapRectToScene(item->boundingRect()); };
         const auto click = [&](QQuickItem *item)
-        { QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, rect(item).center().toPoint()); };
+        {
+            QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier,
+                              rect(item).center().toPoint());
+        };
         const auto checkLayout = [&](bool custom, bool active)
         {
             window->grabWindow();
@@ -301,13 +364,15 @@ class SelectionTests : public QObject
                          qPrintable(item->objectName()));
                 for (auto *other : controls)
                     if (item != other)
-                        QVERIFY2(!rect(item).intersects(rect(other)),
-                                 qPrintable(item->objectName() + " overlaps " + other->objectName()));
+                        QVERIFY2(
+                            !rect(item).intersects(rect(other)),
+                            qPrintable(item->objectName() + " overlaps " + other->objectName()));
             }
         };
         checkLayout(false, false);
         if (viewport == QSize(900, 520))
-            QVERIFY(window->grabWindow().save(qApp->applicationDirPath() + "/../previews/notes-900.png"));
+            QVERIFY(window->grabWindow().save(qApp->applicationDirPath() +
+                                              "/../previews/notes-900.png"));
         auto *popup = duration->property("popup").value<QObject *>();
         QVERIFY(popup);
         duration->forceActiveFocus();

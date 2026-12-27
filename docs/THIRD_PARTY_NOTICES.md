@@ -12,7 +12,7 @@ FluentUI 来源：[zhuzichu520/FluentUI](https://github.com/zhuzichu520/FluentUI
 
 ## Qt 6.10.1
 
-Qt 版权归 The Qt Company Ltd. 及其他贡献者所有。程序动态使用 Qt Core、Gui、Network、Widgets、PrintSupport、Qml、Quick、Quick Controls、布局、图形效果、SVG、Shader Tools 等运行模块，以及 Qt5Compat.GraphicalEffects。Qt 运行库按其可用的 LGPL 授权及第三方组件各自许可分发，不属于本项目 MIT 授权范围。
+Qt 版权归 The Qt Company Ltd. 及其他贡献者所有。程序动态使用 Qt Core、Gui、Network、Widgets、PrintSupport、Qml、Quick、Quick Controls、Quick Dialogs、布局、图形效果、SVG、Shader Tools 等运行模块，以及 Qt5Compat.GraphicalEffects。Qt 运行库按其可用的 LGPL 授权及第三方组件各自许可分发，不属于本项目 MIT 授权范围。
 
 原始 Qt LGPL / GPL 许可文本和构建工具例外见 licenses/Qt/。Qt SDK 6.10.1 的 qtbase、qtdeclarative、qtsvg、qtshadertools SPDX 清单保存在 licenses/Qt/sbom/；这些是整个对应 SDK 模块的清单，可能列出本安装包未包含的工具或测试组件，不表示这些内容全部随应用分发。
 

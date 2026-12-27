@@ -34,8 +34,9 @@ bool readNotes(QFile &f, QList<Note> &notes, QByteArray &bytes, QString &error)
             QStringLiteral("笔记文件无法读取，已停止写入。请检查 notes.json 或 notes.json.bak。");
         return false;
     };
-    if (e.error != QJsonParseError::NoError || !doc.isObject() ||
-        (root["version"].toInt() != 1 && root["version"].toInt() != 2) || !root["notes"].isArray())
+    const int version = root["version"].toInt();
+    if (e.error != QJsonParseError::NoError || !doc.isObject() || version < 1 || version > 3 ||
+        !root["notes"].isArray())
         return fail();
     QList<Note> loaded;
     QSet<QString> ids;
@@ -61,7 +62,7 @@ bool readNotes(QFile &f, QList<Note> &notes, QByteArray &bytes, QString &error)
             (!o["deadline"].toString().isEmpty() && !n.deadline.isValid()) ||
             (n.notified && !n.deadline.isValid()))
             return fail();
-        if (root["version"].toInt() == 2)
+        if (version >= 2)
         {
             for (const auto key : {"durationSeconds", "totalCycles", "completedCycles"})
             {
@@ -85,6 +86,20 @@ bool readNotes(QFile &f, QList<Note> &notes, QByteArray &bytes, QString &error)
         if (o.contains("preview") && !o["preview"].isBool())
             return fail();
         n.preview = o["preview"].toBool(false);
+        if (version >= 3)
+        {
+            if (!o["pinned"].isBool() || !o["tags"].isArray())
+                return fail();
+            n.pinned = o["pinned"].toBool();
+            for (const auto &tag : o["tags"].toArray())
+            {
+                if (!tag.isString())
+                    return fail();
+                n.tags.append(tag.toString());
+            }
+            if (!Note::validTags(n.tags))
+                return fail();
+        }
         ids.insert(n.id);
         loaded.append(n);
     }
@@ -92,6 +107,22 @@ bool readNotes(QFile &f, QList<Note> &notes, QByteArray &bytes, QString &error)
     return true;
 }
 } // namespace
+bool Note::validTags(const QStringList &tags)
+{
+    if (tags.size() > 12)
+        return false;
+    QSet<QString> seen;
+    for (const auto &tag : tags)
+    {
+        const auto key = tag.toCaseFolded();
+        if (tag.isEmpty() || tag.size() > 24 || tag != tag.trimmed() || tag.contains(',') ||
+            tag.contains(QChar(0xff0c)) || tag.contains('\n') || tag.contains('\r') ||
+            tag.contains(QChar::Null) || seen.contains(key))
+            return false;
+        seen.insert(key);
+    }
+    return true;
+}
 bool NoteRepository::load(QList<Note> &notes, QString &error) const
 {
     QFile f(m_path);
@@ -128,11 +159,13 @@ bool NoteRepository::save(const QList<Note> &notes, QString &error, Backup backu
                              {"durationSeconds", n.durationSeconds},
                              {"totalCycles", n.totalCycles},
                              {"completedCycles", n.completedCycles},
-                             {"preview", n.preview}});
-    const auto bytes = QJsonDocument(QJsonObject{{"version", 2}, {"notes", a}}).toJson();
+                             {"preview", n.preview},
+                             {"pinned", n.pinned},
+                             {"tags", QJsonArray::fromStringList(n.tags)}});
+    const auto bytes = QJsonDocument(QJsonObject{{"version", 3}, {"notes", a}}).toJson();
     QFile old(m_path);
     const bool hasOriginal = old.exists();
-    if (hasOriginal || backup == Backup::AfterPurge)
+    if (backup != Backup::PreserveDamaged && (hasOriginal || backup == Backup::AfterPurge))
     {
         QByteArray previous;
         QList<Note> checked;

@@ -40,6 +40,7 @@ Item {
     }
     signal transferRequested(bool restore)
     signal purgeRequested
+    signal metadataChanged
     function timerVisible() {
         return timerPanel.visible;
     }
@@ -118,6 +119,63 @@ Item {
     function startTimer() {
         timerPanel.startTimer();
     }
+    Dialog {
+        id: tagDialog
+        objectName: "tagDialog"
+        title: "编辑标签"
+        width: 420
+        anchors.centerIn: Overlay.overlay
+        modal: true
+        closePolicy: Popup.CloseOnEscape
+        background: GlassPanel {
+            radius: 16
+            glassOpacity: .97
+        }
+        function applyTags() {
+            if (service.setTags(editor.noteId, tagField.text)) {
+                accept();
+                editor.metadataChanged();
+            } else {
+                tagError.visible = true;
+            }
+        }
+        onOpened: tagError.visible = false
+        contentItem: ColumnLayout {
+            spacing: 12
+            Text {
+                text: "用逗号分隔，最多 12 个标签，每个最多 24 个字符。"
+                color: editor.colors.mutedText
+                font.pixelSize: 12
+            }
+            FluTextBox {
+                id: tagField
+                objectName: "tagField"
+                Layout.fillWidth: true
+                placeholderText: "工作，Git，C++"
+                onCommit: tagDialog.applyTags()
+            }
+            Text {
+                id: tagError
+                visible: false
+                Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                color: editor.colors.text
+                text: service.error || "请检查标签数量和长度。"
+            }
+            RowLayout {
+                Layout.alignment: Qt.AlignRight
+                GlassButton {
+                    text: "取消"
+                    onClicked: tagDialog.reject()
+                }
+                GlassAction {
+                    objectName: "saveTagsButton"
+                    text: "保存"
+                    onClicked: tagDialog.applyTags()
+                }
+            }
+        }
+    }
     GlassPanel {
         anchors.fill: parent
         anchors.margins: 16
@@ -137,10 +195,34 @@ Item {
                 onClicked: editor.backRequested()
             }
             Text {
-                text: editor.note.deleted ? "回收站" : "我的笔记"
+                text: editor.note.tags && editor.note.tags.length ? editor.note.tags.join(" · ") : editor.note.deleted ? "回收站" : "我的笔记"
+                textFormat: Text.PlainText
+                elide: Text.ElideRight
                 font.pixelSize: 12
                 color: editor.colors.mutedText
                 Layout.fillWidth: true
+            }
+            GlassButton {
+                objectName: "pinNoteButton"
+                visible: !!editor.note.id && !editor.note.deleted
+                disabled: !service.writable
+                accent: !!editor.note.pinned
+                text: editor.note.pinned ? "取消置顶" : "置顶"
+                onClicked: {
+                    if (service.setPinned(editor.noteId, !editor.note.pinned))
+                        editor.metadataChanged();
+                }
+            }
+            GlassButton {
+                objectName: "editTagsButton"
+                visible: !!editor.note.id && !editor.note.deleted
+                disabled: !service.writable
+                text: "标签"
+                onClicked: {
+                    tagField.text = editor.note.tags.join("，");
+                    tagDialog.open();
+                    tagField.forceActiveFocus();
+                }
             }
             GlassButton {
                 visible: !!editor.note.id

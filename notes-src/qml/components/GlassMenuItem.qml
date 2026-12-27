@@ -17,6 +17,7 @@ MenuItem {
     }
     contentItem: Text {
         text: item.text
+        textFormat: Text.PlainText
         font: item.font
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight

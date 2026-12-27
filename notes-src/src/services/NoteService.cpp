@@ -1,6 +1,13 @@
 #include "NoteService.h"
+#include <QCollator>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
 #include <QSet>
+#include <QSettings>
 #include <QUuid>
+#include <algorithm>
+#include <utility>
 namespace
 {
 QVariantMap map(const Note &n)
@@ -15,14 +22,22 @@ QVariantMap map(const Note &n)
             {"timerMinutes", n.durationSeconds / 60},
             {"totalCycles", n.totalCycles},
             {"completedCycles", n.completedCycles},
-            {"preview", n.preview}};
+            {"preview", n.preview},
+            {"pinned", n.pinned},
+            {"tags", n.tags}};
 }
 } // namespace
 NoteService::NoteService(QString path, bool demo, QObject *parent)
     : QObject(parent), m_repository(std::move(path)), m_demo(demo)
 {
     if (!demo)
+    {
         m_readable = m_repository.load(m_notes, m_error);
+        const QSettings settings(preferencesPath(), QSettings::IniFormat);
+        const auto mode = settings.value("sort").toString();
+        if (mode == "updated" || mode == "title")
+            m_sortMode = mode;
+    }
     else
         m_notes.append({"demo-1",
                         QStringLiteral("给今天留一点空间"),
@@ -46,8 +61,25 @@ NoteService::NoteService(QString path, bool demo, QObject *parent)
 }
 QVariantList NoteService::notes() const
 {
+    auto ordered = m_notes;
+    QCollator collator;
+    collator.setCaseSensitivity(Qt::CaseInsensitive);
+    collator.setNumericMode(true);
+    std::stable_sort(ordered.begin(), ordered.end(),
+                     [&](const Note &a, const Note &b)
+                     {
+                         if (a.deleted != b.deleted)
+                             return !a.deleted;
+                         if (!a.deleted && a.pinned != b.pinned)
+                             return a.pinned;
+                         if (m_sortMode == "updated")
+                             return a.updated > b.updated;
+                         if (m_sortMode == "title")
+                             return collator.compare(a.title, b.title) < 0;
+                         return false;
+                     });
     QVariantList a;
-    for (const auto &n : m_notes)
+    for (const auto &n : ordered)
         a.append(map(n));
     return a;
 }
@@ -109,6 +141,140 @@ bool NoteService::setPreview(const QString &id, bool preview)
     note->preview = preview;
     // View preferences do not change the note's modification date.
     commit();
+    return true;
+}
+QString NoteService::preferencesPath() const
+{
+    return QFileInfo(m_repository.path()).dir().filePath("preferences.ini");
+}
+bool NoteService::setSortMode(const QString &mode)
+{
+    if (mode != "created" && mode != "updated" && mode != "title")
+        return false;
+    if (m_sortMode == mode)
+        return true;
+    if (!m_demo)
+    {
+        QSettings settings(preferencesPath(), QSettings::IniFormat);
+        settings.setValue("sort", mode);
+        settings.sync();
+        if (settings.status() != QSettings::NoError)
+            return false;
+    }
+    m_sortMode = mode;
+    emit sortChanged();
+    emit changed();
+    return true;
+}
+bool NoteService::setPinned(const QString &id, bool pinned)
+{
+    const auto previous = m_notes;
+    auto *note = find(id);
+    if (!m_readable || !note || note->deleted)
+        return false;
+    if (note->pinned == pinned)
+        return true;
+    note->pinned = pinned;
+    return saveChange(previous);
+}
+bool NoteService::setTags(const QString &id, const QString &text)
+{
+    const auto previous = m_notes;
+    auto *note = find(id);
+    if (!m_readable || !note || note->deleted)
+        return false;
+    QStringList tags;
+    QSet<QString> keys;
+    QString input = text;
+    input.replace(QChar(0xff0c), ',');
+    for (const auto &part : input.split(','))
+    {
+        const auto tag = part.trimmed();
+        if (tag.isEmpty() || keys.contains(tag.toCaseFolded()))
+            continue;
+        tags.append(tag);
+        keys.insert(tag.toCaseFolded());
+    }
+    if (!Note::validTags(tags))
+        return false;
+    if (note->tags == tags)
+        return true;
+    note->tags = tags;
+    return saveChange(previous);
+}
+QUrl NoteService::backupFolder() const
+{
+    return QUrl::fromLocalFile(QFileInfo(m_repository.path()).dir().absoluteFilePath("history"));
+}
+bool NoteService::exportBackup(const QUrl &url)
+{
+    if (m_demo || !m_readable || !url.isLocalFile() || url.toLocalFile().isEmpty())
+        return false;
+    const QFileInfo destination(url.toLocalFile());
+    if (destination.exists() || destination.isSymLink() || !destination.dir().exists() ||
+        destination.suffix().compare("json", Qt::CaseInsensitive) != 0)
+        return false;
+    if (!flush())
+        return false;
+    QString error;
+    if (!QFile::exists(m_repository.path()))
+        return NoteRepository(destination.absoluteFilePath()).save(m_notes, error);
+    return m_repository.copyValidatedTo(destination.absoluteFilePath(), error);
+}
+int NoteService::prepareRestore(const QUrl &url)
+{
+    cancelRestore();
+    if (m_demo || !url.isLocalFile())
+        return -1;
+    const QFileInfo source(url.toLocalFile());
+    if (!source.isFile() ||
+        source.canonicalFilePath() == QFileInfo(m_repository.path()).canonicalFilePath())
+        return -1;
+    QString error;
+    if (!NoteRepository(source.absoluteFilePath()).load(m_restoreNotes, error) || !source.exists())
+        return -1;
+    m_restoreReady = true;
+    return m_restoreNotes.size();
+}
+void NoteService::cancelRestore()
+{
+    m_restoreReady = false;
+    m_restoreNotes.clear();
+}
+bool NoteService::confirmRestore()
+{
+    if (!m_restoreReady)
+        return false;
+    // Keep the validated snapshot in memory. Flushing a draft can rotate the selected .bak.
+    m_restoreReady = false;
+    const auto incoming = std::exchange(m_restoreNotes, {});
+    if (m_readable && !flush())
+        return false;
+    const auto folder = backupFolder().toLocalFile();
+    const auto checkpoint =
+        QDir(folder).filePath(QDateTime::currentDateTime().toString("yyyyMMdd-HHmmss-zzz") + "-" +
+                              QUuid::createUuid().toString(QUuid::Id128) + ".json");
+    if (!QDir().mkpath(folder))
+        return false;
+    if (!m_readable)
+    {
+        // Keep the damaged bytes for recovery and leave the last valid .bak untouched.
+        if (!QFile::copy(m_repository.path(), checkpoint + ".damaged") ||
+            !m_repository.save(incoming, m_error, NoteRepository::Backup::PreserveDamaged))
+            return false;
+        m_readable = true;
+        m_notes = incoming;
+        emit changed();
+        check(QDateTime::currentDateTimeUtc());
+        return true;
+    }
+    if (!exportBackup(QUrl::fromLocalFile(checkpoint)))
+        return false;
+    const auto previous = m_notes;
+    m_notes = incoming;
+    if (!saveChange(previous))
+        return false;
+    check(QDateTime::currentDateTimeUtc());
     return true;
 }
 bool NoteService::remove(const QString &id)
