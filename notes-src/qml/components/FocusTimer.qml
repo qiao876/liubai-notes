@@ -8,7 +8,8 @@ GlassPanel {
     required property var note
     signal feedback(string message)
     readonly property var presets: [5, 15, 25, 45]
-    readonly property bool active: note.deadline > 0
+    readonly property bool paused: note.pausedMs > 0
+    readonly property bool active: note.deadline > 0 || paused
     readonly property bool twoRows: active || (minutes.visible && width < 540)
     visible: !!note.id && !note.deleted
     implicitHeight: twoRows ? 96 : 56
@@ -25,7 +26,8 @@ GlassPanel {
         repeats.value = note.totalCycles || 1;
     }
     function remaining() {
-        const sec = Math.max(0, Math.ceil((Number(note.deadline || 0) - service.now) / 1000));
+        const milliseconds = paused ? note.pausedMs : Number(note.deadline || 0) - service.now;
+        const sec = Math.max(0, Math.ceil(milliseconds / 1000));
         return Math.floor(sec / 3600).toString().padStart(2, "0") + ":" + Math.floor(sec / 60 % 60).toString().padStart(2, "0") + ":" + (sec % 60).toString().padStart(2, "0");
     }
     function startTimer() {
@@ -54,6 +56,17 @@ GlassPanel {
                 text: timerPanel.active ? "已完成 " + timerPanel.note.completedCycles + " / " + timerPanel.note.totalCycles + " 次" : ""
                 font.pixelSize: 12
                 color: timerPanel.colors.mutedText
+            }
+            GlassButton {
+                objectName: "pauseTimerButton"
+                visible: timerPanel.active && !timerPanel.note.notified
+                text: timerPanel.paused ? "继续" : "暂停"
+                accent: timerPanel.paused
+                onClicked: {
+                    const id = timerPanel.note.id;
+                    const success = timerPanel.paused ? service.resume(id) : service.pause(id);
+                    timerPanel.feedback(success ? "" : "计时状态未更新，请检查保存权限。");
+                }
             }
             GlassButton {
                 objectName: "stopTimerButton"

@@ -37,7 +37,7 @@ bool readNotes(QFile &f, QList<Note> &notes, QByteArray &bytes, QString &error)
         return false;
     };
     const int version = root["version"].toInt();
-    if (e.error != QJsonParseError::NoError || !doc.isObject() || version < 1 || version > 4 ||
+    if (e.error != QJsonParseError::NoError || !doc.isObject() || version < 1 || version > 5 ||
         !root["notes"].isArray())
         return fail();
     QList<Note> loaded;
@@ -102,7 +102,16 @@ bool readNotes(QFile &f, QList<Note> &notes, QByteArray &bytes, QString &error)
             if (!Note::validTags(n.tags))
                 return fail();
         }
-        if (version == 4)
+        if (version == 5)
+        {
+            const auto value = o["pausedMs"];
+            n.pausedMs = value.toInteger(-1);
+            if (n.pausedMs < 0 || n.pausedMs > 604800000 ||
+                (n.pausedMs && (n.deleted || n.notified || n.deadline.isValid() ||
+                                (n.durationSeconds && n.pausedMs > n.durationSeconds * 1000))))
+                return fail();
+        }
+        if (version >= 4)
         {
             if (!o["media"].isObject())
                 return fail();
@@ -171,6 +180,8 @@ bool NoteRepository::save(const QList<Note> &notes, QString &error, Backup backu
     QJsonArray a;
     const bool hasMedia =
         std::any_of(notes.begin(), notes.end(), [](const Note &n) { return !n.media.isEmpty(); });
+    const bool paused =
+        std::any_of(notes.begin(), notes.end(), [](const Note &n) { return n.pausedMs > 0; });
     for (const auto &n : notes)
     {
         QJsonObject record{{"id", n.id},
@@ -186,7 +197,9 @@ bool NoteRepository::save(const QList<Note> &notes, QString &error, Backup backu
                            {"preview", n.preview},
                            {"pinned", n.pinned},
                            {"tags", QJsonArray::fromStringList(n.tags)}};
-        if (hasMedia)
+        if (paused)
+            record["pausedMs"] = n.pausedMs;
+        if (hasMedia || paused)
         {
             QJsonObject assets;
             for (auto it = n.media.cbegin(); it != n.media.cend(); ++it)
@@ -195,8 +208,11 @@ bool NoteRepository::save(const QList<Note> &notes, QString &error, Backup backu
         }
         a.append(record);
     }
-    const auto bytes =
-        QJsonDocument(QJsonObject{{"version", hasMedia ? 4 : 3}, {"notes", a}}).toJson();
+    const auto bytes = QJsonDocument(QJsonObject{{"version", paused     ? 5
+                                                             : hasMedia ? 4
+                                                                        : 3},
+                                                 {"notes", a}})
+                           .toJson();
     QFile old(m_path);
     const bool hasOriginal = old.exists();
     if (backup != Backup::PreserveDamaged && (hasOriginal || backup == Backup::AfterPurge))

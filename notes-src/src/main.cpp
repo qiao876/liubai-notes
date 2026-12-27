@@ -1,3 +1,4 @@
+#include "app/DesktopActions.h"
 #include "app/DesktopLens.h"
 #include "app/FluentUi.h"
 #include "app/LensVerification.h"
@@ -82,7 +83,11 @@ int main(int argc, char **argv)
     bool resident = !demo && QSystemTrayIcon::isSystemTrayAvailable();
     app.setQuitOnLastWindowClosed(!resident);
     MarkdownFormatter formatter;
+    DesktopActions actions(demo ? QString() : path + "/preferences.ini");
     MaterialSettings materials(demo ? QString() : path + "/appearance.json");
+    const int themeArg = args.indexOf("--theme");
+    if (demo && themeArg >= 0 && themeArg + 1 < args.size())
+        materials.setTheme(args[themeArg + 1]);
     const int materialArg = args.indexOf("--material");
     if (demo && materialArg >= 0 && materialArg + 1 < args.size())
         materials.setMode(args[materialArg + 1]);
@@ -101,6 +106,7 @@ int main(int argc, char **argv)
     configureFluentUi(engine);
     engine.setInitialProperties({{"formatter", QVariant::fromValue(&formatter)},
                                  {"materials", QVariant::fromValue(&materials)},
+                                 {"desktopActions", QVariant::fromValue(&actions)},
                                  {"materialRuntime", QVariant::fromValue(&materialRuntime)},
                                  {"windowController", QVariant::fromValue(&windowController)},
                                  {"service", QVariant::fromValue(&service)},
@@ -127,6 +133,9 @@ int main(int argc, char **argv)
     }
     materialRuntime.attach(window);
     auto show = [&] { QMetaObject::invokeMethod(window, "restoreWindow"); };
+    QObject::connect(&actions, &DesktopActions::showRequested, window, show);
+    QObject::connect(&actions, &DesktopActions::newNoteRequested, window,
+                     [window] { QMetaObject::invokeMethod(window, "quickNote"); });
     menu.addAction(QStringLiteral("打开笔记"), &app, show);
     menu.addAction(QStringLiteral("完全退出"), &app,
                    [&]

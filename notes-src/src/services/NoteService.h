@@ -33,8 +33,9 @@ class NoteService final : public QObject
     Q_INVOKABLE QString importText(const QUrl &url);
     Q_INVOKABLE bool exportText(const QString &id, const QUrl &url);
     Q_INVOKABLE QString insertMedia(const QString &id, const QUrl &url, int position);
-    Q_INVOKABLE QString pasteImage(const QString &id, int position);
-    Q_INVOKABLE bool clipboardHasImage() const;
+    Q_INVOKABLE bool copyMedia(const QString &id, const QString &key);
+    Q_INVOKABLE bool copySelection(const QString &id, const QString &text);
+    Q_INVOKABLE QVariantMap pasteClipboard(const QString &id, int start, int end);
     Q_INVOKABLE QUrl mediaUrl(const QString &id, const QString &key);
     QUrl backupFolder() const;
     QUrl rollingBackup() const { return QUrl::fromLocalFile(m_repository.path() + ".bak"); }
@@ -48,6 +49,8 @@ class NoteService final : public QObject
     Q_INVOKABLE bool applyBatch(const QStringList &ids, const QString &operation);
     Q_INVOKABLE bool start(const QString &id, int minutes, int cycles = 1);
     Q_INVOKABLE bool stop(const QString &id);
+    Q_INVOKABLE bool pause(const QString &id);
+    Q_INVOKABLE bool resume(const QString &id);
     Q_INVOKABLE bool flush();
     Q_INVOKABLE bool flushForExit() { return !m_dirty || flush(); }
     void check(const QDateTime &time);
@@ -65,6 +68,7 @@ class NoteService final : public QObject
     NoteRepository m_repository;
     QList<Note> m_notes;
     QTemporaryDir m_mediaCache;
+    bool copyAssets(const Note &note, const QStringList &keys, const QString &text);
     QString m_mediaNote;
     QMap<QString, QByteArray> m_undoMedia;
     QString attach(const QString &id, int position, const QString &extension,

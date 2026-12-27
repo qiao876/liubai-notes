@@ -12,6 +12,7 @@ ScrollView {
     required property bool dark
     readonly property QtObject colors: WhitePalette {}
     signal copied
+    signal mediaCopied(bool ok)
     background: null
     clip: true
     contentWidth: availableWidth
@@ -32,7 +33,7 @@ ScrollView {
                 readonly property bool media: modelData.type === "image" || modelData.type === "video"
                 readonly property var field: media ? null : content
                 width: document.width
-                height: media ? attachment.height : content.height + (code ? 42 : 0)
+                height: media ? attachment.height + 34 : content.height + (code ? 42 : 0)
                 Rectangle {
                     anchors.fill: parent
                     visible: section.code
@@ -80,8 +81,23 @@ ScrollView {
                     text: section.modelData.html || ""
                     padding: section.code ? 10 : 1
                 }
+                GlassButton {
+                    objectName: "copyMedia_" + section.index
+                    visible: section.media
+                    anchors.right: parent.right
+                    text: "复制媒体"
+                    implicitHeight: 28
+                    onClicked: view.mediaCopied(view.service.copyMedia(view.noteId, section.modelData.key))
+                }
                 Loader {
                     id: attachment
+                    Keys.onPressed: event => {
+                        if (event.matches(StandardKey.Copy)) {
+                            event.accepted = true;
+                            view.mediaCopied(view.service.copyMedia(view.noteId, section.modelData.key));
+                        }
+                    }
+                    y: 34
                     width: parent.width
                     active: section.media
                     readonly property url file: active ? view.service.mediaUrl(view.noteId, section.modelData.key) : ""
@@ -97,6 +113,7 @@ ScrollView {
                 Component {
                     id: picture
                     AnimatedImage {
+                        focus: false
                         objectName: section.modelData.key.endsWith(".gif") ? "mediaGif" : "mediaImage"
                         source: attachment.file
                         fillMode: Image.PreserveAspectFit
@@ -104,6 +121,9 @@ ScrollView {
                         cache: false
                         playing: view.visible
                         asynchronous: true
+                        TapHandler {
+                            onTapped: parent.forceActiveFocus()
+                        }
                         onStatusChanged: if (status === Image.Error)
                             attachment.sourceComponent = missing
                     }
@@ -115,6 +135,9 @@ ScrollView {
                         spacing: 6
                         VideoOutput {
                             id: display
+                            TapHandler {
+                                onTapped: display.forceActiveFocus()
+                            }
                             width: parent.width
                             height: Math.min(360, width * 9 / 16)
                             Rectangle {

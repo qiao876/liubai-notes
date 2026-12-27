@@ -8,6 +8,7 @@
 #include <QClipboard>
 #include <QInputMethodEvent>
 #include <QJSValue>
+#include <QMimeData>
 #include <QQmlApplicationEngine>
 #include <QQuickItem>
 #include <QQuickStyle>
@@ -58,6 +59,111 @@ class SelectionTests : public QObject
         return nullptr;
     }
   private slots:
+    void clipboardAndTheme()
+    {
+        TestWindow ui;
+        const auto other = ui.service.create();
+        const auto id = ui.service.create();
+        auto *window = ui.open();
+        QVERIFY(window);
+        auto *root = window->contentItem();
+        auto *body = find(root, "noteBody");
+        auto *editor = find(root, "noteEditor");
+        QVERIFY(body && editor);
+        auto *clipboard = QApplication::clipboard();
+        auto paste = [&]
+        {
+            if (!editor->property("preview").toBool())
+                body->forceActiveFocus();
+            QTest::keyClick(window, Qt::Key_V, Qt::ControlModifier);
+            window->grabWindow();
+        };
+        clipboard->setText("git status -sb\n git log --oneline");
+        paste();
+        QCOMPARE(ui.service.get(id)["body"].toString(), "git status -sb\n git log --oneline");
+        QImage image(56, 30, QImage::Format_RGB32);
+        image.fill(Qt::red);
+        clipboard->setImage(image);
+        paste();
+        QTRY_VERIFY(find(root, "mediaImage"));
+        const auto first = ui.service.get(id)["body"].toString();
+        QVERIFY(first.contains("media/"));
+        auto *copy = find(root, "copyMedia_1");
+        QVERIFY(copy);
+        QVERIFY(QMetaObject::invokeMethod(copy, "clicked"));
+        QVERIFY(clipboard->mimeData()->hasImage());
+        QCOMPARE(clipboard->image().size(), image.size());
+        QVERIFY(QMetaObject::invokeMethod(window, "select", Q_ARG(QVariant, QVariant(other))));
+        paste();
+        QTRY_VERIFY(find(root, "mediaImage"));
+        QVERIFY(ui.service.get(other)["body"].toString().contains("media/"));
+        const auto gif = ui.dir.filePath("asset.gif");
+        QFile file(gif);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        const auto bytes = QByteArray::fromHex("47494638396101000100800000ff000000ff00"
+                                               "21f904000a0000002c00000000010001000002024401003b");
+        file.write(bytes);
+        file.close();
+        auto *files = new QMimeData;
+        files->setUrls({QUrl::fromLocalFile(gif)});
+        clipboard->setMimeData(files);
+        paste();
+        QTRY_VERIFY(find(root, "mediaGif"));
+        auto *copyGif = find(root, "copyMedia_1");
+        QVERIFY(copyGif);
+        QVERIFY(QMetaObject::invokeMethod(copyGif, "clicked"));
+        QCOMPARE(clipboard->mimeData()->data("image/gif"), bytes);
+        QVERIFY(clipboard->mimeData()->hasUrls());
+        QVERIFY(QMetaObject::invokeMethod(window, "select", Q_ARG(QVariant, QVariant(id))));
+        paste();
+        QTRY_VERIFY(find(root, "mediaGif"));
+        QCOMPARE(ui.service.get(id)["body"].toString().count("media/"), 2);
+        QVERIFY(ui.materials.setTheme("dark"));
+        QTRY_VERIFY(window->property("darkBackdrop").toBool());
+        QVERIFY(ui.materials.setTheme("light"));
+        QTRY_VERIFY(!window->property("darkBackdrop").toBool());
+        editor->setProperty("preview", false);
+        body->forceActiveFocus();
+        QTest::keyClick(window, Qt::Key_A, Qt::ControlModifier);
+        QTest::keyClick(window, Qt::Key_C, Qt::ControlModifier);
+        QCOMPARE(clipboard->mimeData()->urls().size(), 2);
+        QVERIFY(QMetaObject::invokeMethod(window, "quickNote"));
+        const auto created = window->property("selectedId").toString();
+        QVERIFY(created != id && created != other);
+        paste();
+        QCOMPARE(ui.service.get(created)["body"].toString(), ui.service.get(id)["body"].toString());
+        QVERIFY(ui.service.start(created, 15, 2));
+        auto *pause = find(root, "pauseTimerButton");
+        QVERIFY(pause);
+        QVERIFY(QMetaObject::invokeMethod(pause, "clicked"));
+        QCOMPARE(pause->property("text").toString(), QStringLiteral("继续"));
+        QVERIFY(ui.service.get(created)["pausedMs"].toLongLong() > 0);
+        QVERIFY(QMetaObject::invokeMethod(pause, "clicked"));
+        QCOMPARE(pause->property("text").toString(), QStringLiteral("暂停"));
+        const auto video = qApp->applicationDirPath() + "/testdata/colors.mp4";
+        if (QFileInfo::exists(video))
+        {
+            auto *videoFiles = new QMimeData;
+            videoFiles->setUrls({QUrl::fromLocalFile(video)});
+            clipboard->setMimeData(videoFiles);
+            paste();
+            QTRY_VERIFY(find(root, "playVideo"));
+            const auto key =
+                ui.service.get(created)["body"].toString().section("media/", -1).section(')', 0, 0);
+            QVERIFY(ui.service.copyMedia(created, key));
+            QVERIFY(clipboard->mimeData()->hasFormat("video/mp4"));
+            QVERIFY(clipboard->mimeData()->hasUrls());
+            QFile original(video);
+            QVERIFY(original.open(QIODevice::ReadOnly));
+            QCOMPARE(clipboard->mimeData()->data("video/mp4"), original.readAll());
+            QVERIFY(QMetaObject::invokeMethod(window, "select", Q_ARG(QVariant, QVariant(other))));
+            paste();
+            QTRY_VERIFY(find(root, "playVideo"));
+            QVERIFY(ui.service.get(other)["body"].toString().contains(key));
+        }
+        editor->setProperty("preview", false);
+        QTest::qWait(150);
+    }
     void hoverOptionColors()
     {
         TestWindow ui;
@@ -166,8 +272,7 @@ class SelectionTests : public QObject
         auto *editor = find(root, "noteEditor");
         QVERIFY(editor);
         QVERIFY(QMetaObject::invokeMethod(editor, "addMedia",
-                                          Q_ARG(QVariant, QVariant(QUrl::fromLocalFile(path))),
-                                          Q_ARG(QVariant, QVariant(false))));
+                                          Q_ARG(QVariant, QVariant(QUrl::fromLocalFile(path)))));
         QTRY_VERIFY(find(root, "mediaImage"));
         auto *preview = find(root, "mediaImage");
         QTRY_COMPARE(preview->property("status").toInt(), 1);
@@ -182,8 +287,7 @@ class SelectionTests : public QObject
                                       "21f904000a0000002c00000000010001000002024c01003b"));
         gif.close();
         QVERIFY(QMetaObject::invokeMethod(
-            editor, "addMedia", Q_ARG(QVariant, QVariant(QUrl::fromLocalFile(gif.fileName()))),
-            Q_ARG(QVariant, QVariant(false))));
+            editor, "addMedia", Q_ARG(QVariant, QVariant(QUrl::fromLocalFile(gif.fileName())))));
         QTRY_VERIFY(find(root, "mediaGif"));
         auto *animation = find(root, "mediaGif");
         QTRY_COMPARE(animation->property("frameCount").toInt(), 2);
@@ -191,9 +295,8 @@ class SelectionTests : public QObject
         const auto video = qApp->applicationDirPath() + "/testdata/colors.mp4";
         if (QFileInfo::exists(video))
         {
-            QVERIFY(QMetaObject::invokeMethod(editor, "addMedia",
-                                              Q_ARG(QVariant, QVariant(QUrl::fromLocalFile(video))),
-                                              Q_ARG(QVariant, QVariant(false))));
+            QVERIFY(QMetaObject::invokeMethod(
+                editor, "addMedia", Q_ARG(QVariant, QVariant(QUrl::fromLocalFile(video)))));
             QTRY_VERIFY(find(root, "playVideo"));
             auto *button = find(root, "playVideo");
             QVERIFY(QMetaObject::invokeMethod(button, "clicked"));

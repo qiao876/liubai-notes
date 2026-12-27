@@ -8,12 +8,22 @@ GlassButton {
     objectName: "managementButton"
     required property var service
     required property bool demo
+    property var desktopActions: null
+    readonly property bool dialogOpen: menu.visible || confirmation.visible || messageDialog.visible || saveDialog.visible || openDialog.visible
+    property bool updateAvailable: false
+    Connections {
+        target: management.desktopActions
+        function onUpdateResult(message, available) {
+            management.showMessage(message, available);
+        }
+    }
     signal restored
     property string message: ""
     text: "管理 ▾"
     horizontalPadding: 8
     onClicked: menu.open()
-    function showMessage(text) {
+    function showMessage(text, available = false) {
+        updateAvailable = available;
         message = text;
         messageDialog.open();
     }
@@ -34,7 +44,7 @@ GlassButton {
         id: menu
         objectName: "managementMenu"
         popupType: Popup.Item
-        width: 216
+        width: 244
         padding: 6
         y: parent.height + 4
         bottomMargin: 8
@@ -84,6 +94,31 @@ GlassButton {
             text: "选择备份文件恢复…"
             enabled: !management.demo
             onTriggered: openDialog.open()
+        }
+        MenuSeparator {
+            visible: !!management.desktopActions
+        }
+        GlassMenuItem {
+            visible: !!management.desktopActions
+            objectName: "globalShortcuts"
+            text: "全局快捷键 · Ctrl+Alt+L / N"
+            checkable: true
+            checked: !!management.desktopActions && management.desktopActions.shortcuts
+            onTriggered: {
+                if (!management.desktopActions.setShortcuts(checked)) {
+                    checked = management.desktopActions.shortcuts;
+                    management.showMessage("快捷键被占用或设置无法保存，请检查后重试。");
+                } else if (checked) {
+                    management.showMessage("Ctrl+Alt+L 打开窗口，Ctrl+Alt+N 新建笔记。");
+                }
+            }
+        }
+        GlassMenuItem {
+            visible: !!management.desktopActions
+            objectName: "checkUpdates"
+            text: management.desktopActions && management.desktopActions.checking ? "正在检查…" : "检查更新"
+            enabled: !!management.desktopActions && !management.desktopActions.checking
+            onTriggered: management.desktopActions.checkUpdates()
         }
     }
     Files.FileDialog {
@@ -161,6 +196,15 @@ GlassButton {
                 color: management.colors.text
                 text: management.message
                 wrapMode: Text.Wrap
+            }
+            GlassAction {
+                visible: management.updateAvailable
+                text: "打开下载页"
+                Layout.alignment: Qt.AlignRight
+                onClicked: {
+                    management.desktopActions.openRelease();
+                    messageDialog.accept();
+                }
             }
             GlassButton {
                 text: "知道了"

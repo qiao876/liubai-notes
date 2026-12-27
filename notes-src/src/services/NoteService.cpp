@@ -19,6 +19,7 @@ QVariantMap map(const Note &n)
             {"updated", n.updated.toLocalTime().toString("MM-dd HH:mm")},
             {"deadline", n.deadline.isValid() ? n.deadline.toMSecsSinceEpoch() : qint64(0)},
             {"notified", n.notified},
+            {"pausedMs", n.pausedMs},
             {"deleted", n.deleted},
             {"timerMinutes", n.durationSeconds / 60},
             {"totalCycles", n.totalCycles},
@@ -347,6 +348,7 @@ bool NoteService::applyBatch(const QStringList &ids, const QString &operation)
             if (note.deleted)
             {
                 note.deadline = {};
+                note.pausedMs = 0;
                 note.notified = false;
                 note.completedCycles = 0;
             }
@@ -381,7 +383,32 @@ bool NoteService::start(const QString &id, int minutes, int cycles)
     n->totalCycles = cycles;
     n->completedCycles = 0;
     n->deadline = QDateTime::currentDateTimeUtc().addSecs(n->durationSeconds);
+    n->pausedMs = 0;
     n->notified = false;
+    return saveChange(previous);
+}
+bool NoteService::pause(const QString &id)
+{
+    const auto time = QDateTime::currentDateTimeUtc();
+    check(time);
+    const auto previous = m_notes;
+    auto *n = find(id);
+    if (!m_readable || !n || n->deleted || n->notified || !n->deadline.isValid())
+        return false;
+    n->pausedMs = time.msecsTo(n->deadline);
+    if (n->durationSeconds > 0)
+        n->pausedMs = qMin<qint64>(n->pausedMs, n->durationSeconds * 1000);
+    n->deadline = {};
+    return saveChange(previous);
+}
+bool NoteService::resume(const QString &id)
+{
+    const auto previous = m_notes;
+    auto *n = find(id);
+    if (!m_readable || !n || n->deleted || !n->pausedMs)
+        return false;
+    n->deadline = QDateTime::currentDateTimeUtc().addMSecs(n->pausedMs);
+    n->pausedMs = 0;
     return saveChange(previous);
 }
 bool NoteService::stop(const QString &id)
@@ -391,6 +418,7 @@ bool NoteService::stop(const QString &id)
     if (!m_readable || !n || n->deleted)
         return false;
     n->deadline = {};
+    n->pausedMs = 0;
     n->notified = false;
     n->completedCycles = 0;
     return saveChange(previous);

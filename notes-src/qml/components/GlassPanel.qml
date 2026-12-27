@@ -15,6 +15,8 @@ Rectangle {
         if (material === "liquid")
             return tint;
         if (windowSurface) {
+            if (material === "frost" && host && host.darkBackdrop)
+                return bottom ? "#d4151d28" : "#e01b2430";
             if (material === "frost")
                 return bottom ? "#d4f5f6f8" : "#e0ffffff";
             return colors.canvas;
@@ -53,6 +55,6 @@ Rectangle {
         bottomRightRadius: panel.bottomRightRadius
         visible: panel.refractive
         color: panel.topTint
-        opacity: panel.windowSurface ? .025 : panel.glassOpacity
+        opacity: panel.windowSurface ? (panel.host && panel.host.darkBackdrop ? .45 : .23) : panel.glassOpacity
     }
 }

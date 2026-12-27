@@ -25,6 +25,9 @@ MaterialSettings::MaterialSettings(QString path, QObject *parent)
         return;
     }
     m_mode = object["material"].toString();
+    const auto theme = object["theme"].toString();
+    if (theme == "light" || theme == "dark")
+        m_theme = theme;
 }
 bool MaterialSettings::valid(const QString &mode)
 {
@@ -41,11 +44,23 @@ bool MaterialSettings::setMode(const QString &mode)
 {
     if (!valid(mode))
         return false;
-    if (mode == m_mode && m_error.isEmpty())
+    return save(mode, m_theme);
+}
+bool MaterialSettings::setTheme(const QString &theme)
+{
+    if (theme != "system" && theme != "light" && theme != "dark")
+        return false;
+    return save(m_mode, theme);
+}
+bool MaterialSettings::save(const QString &mode, const QString &theme)
+{
+    if (mode == m_mode && theme == m_theme && m_error.isEmpty())
         return true;
     if (!m_path.isEmpty())
     {
-        const auto bytes = QJsonDocument(QJsonObject{{"version", 1}, {"material", mode}}).toJson();
+        const auto bytes =
+            QJsonDocument(QJsonObject{{"version", 1}, {"material", mode}, {"theme", theme}})
+                .toJson();
         QSaveFile file(m_path);
         if (!file.open(QIODevice::WriteOnly) || file.write(bytes) != bytes.size() || !file.commit())
         {
@@ -58,6 +73,11 @@ bool MaterialSettings::setMode(const QString &mode)
     {
         m_mode = mode;
         emit modeChanged();
+    }
+    if (m_theme != theme)
+    {
+        m_theme = theme;
+        emit themeChanged();
     }
     return true;
 }

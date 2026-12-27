@@ -8,7 +8,7 @@ QtObject {
     readonly property color focusOutline: FluTheme.dark ? "#a9d3ff" : "#4278cc"
     readonly property color selectedOutline: FluTheme.dark ? "#87b9ff" : "#93b7ed"
     readonly property color accentText: FluTheme.dark ? "#b4d5ff" : "#2056ac"
-    readonly property color canvas: "#f2f5f9"
+    readonly property color canvas: FluTheme.dark ? "#161e29" : "#f2f5f9"
     readonly property color panelTop: FluTheme.dark ? "#202935" : "#ffffff"
     readonly property color panelBottom: panelTop
     readonly property color selectionTop: FluTheme.dark ? "#224577" : "#e9f2ff"

@@ -11,6 +11,7 @@ ApplicationWindow {
     required property var formatter
     required property var service
     required property var materials
+    property var desktopActions: null
     property var materialRuntime: null
     readonly property string materialMode: materialRuntime ? materialRuntime.effectiveMode : materials.mode
     required property bool demo
@@ -295,6 +296,12 @@ ApplicationWindow {
             Qt.callLater(app.revealSelection);
         }
     }
+    function quickNote() {
+        if (purgeDialog.visible || editor.dialogOpen || management.dialogOpen || !service.writable)
+            return;
+        add();
+        editor.focusBody();
+    }
     function openReminder(ids) {
         if (purgeDialog.visible)
             return;
@@ -335,7 +342,7 @@ ApplicationWindow {
     }
     Component.onCompleted: {
         FluApp.init(app, Qt.locale("zh_CN"));
-        FluTheme.darkMode = FluThemeType.Light;
+        FluTheme.darkMode = darkBackdrop ? FluThemeType.Dark : FluThemeType.Light;
         FluTheme.primaryColor = app.colors.primary;
         FluTextStyle.Body = Qt.font({
             family: "Microsoft YaHei UI",
@@ -345,7 +352,13 @@ ApplicationWindow {
     }
     property bool nativeGlassActive: false
     property var desktopCapture: null
-    readonly property bool darkBackdrop: materialMode === "liquid" && !!(desktopCapture && desktopCapture.available && desktopCapture.backgroundDark)
+    readonly property bool darkBackdrop: {
+        if (materials.theme !== "system")
+            return materials.theme === "dark";
+        if (materialMode === "liquid" && desktopCapture && desktopCapture.available)
+            return desktopCapture.backgroundDark;
+        return Application.styleHints.colorScheme === Qt.Dark;
+    }
     onDarkBackdropChanged: FluTheme.darkMode = darkBackdrop ? FluThemeType.Dark : FluThemeType.Light
     property alias lensSource: captureFrame
     property point lensPointer: Qt.point(width * .4, 40)
@@ -412,7 +425,7 @@ ApplicationWindow {
             radius: 0
             bottomLeftRadius: app.windowMaximized ? 0 : 20
             bottomRightRadius: app.narrow && !app.windowMaximized ? 20 : 0
-            topTint: app.darkBackdrop ? app.colors.panelTop : app.colors.canvas
+            topTint: app.colors.canvas
             bottomTint: topTint
             glassOpacity: .62
             visible: !app.narrow || !app.mobileEditor
@@ -480,6 +493,31 @@ ApplicationWindow {
                                 autoExclusive: true
                                 onTriggered: materials.setMode("liquid")
                             }
+                            MenuSeparator {}
+                            Repeater {
+                                model: [
+                                    {
+                                        label: "跟随系统",
+                                        mode: "system"
+                                    },
+                                    {
+                                        label: "浅色模式",
+                                        mode: "light"
+                                    },
+                                    {
+                                        label: "深色模式",
+                                        mode: "dark"
+                                    }
+                                ]
+                                delegate: GlassMenuItem {
+                                    required property var modelData
+                                    objectName: "theme_" + modelData.mode
+                                    text: modelData.label
+                                    checkable: true
+                                    checked: materials.theme === modelData.mode
+                                    onTriggered: materials.setTheme(modelData.mode)
+                                }
+                            }
                         }
                     }
                     GlassAction {
@@ -521,8 +559,10 @@ ApplicationWindow {
                         Layout.fillWidth: true
                     }
                     NoteManagement {
+                        id: management
                         service: app.service
                         demo: app.demo
+                        desktopActions: app.desktopActions
                         onRestored: app.resetAfterRestore()
                     }
                 }
@@ -627,7 +667,7 @@ ApplicationWindow {
                                 Layout.fillWidth: true
                                 textFormat: Text.PlainText
                                 elide: Text.ElideRight
-                                text: entry.notified ? "● 倒计时已结束" : entry.deadline > 0 ? "◷ 第 " + (entry.completedCycles + 1) + "/" + entry.totalCycles + " 次计时中" : (entry.updated || "") + (entry.tags && entry.tags.length ? " · " + entry.tags.join(" · ") : "")
+                                text: entry.pausedMs > 0 ? "已暂停 · 第 " + (entry.completedCycles + 1) + "/" + entry.totalCycles + " 次" : entry.notified ? "● 倒计时已结束" : entry.deadline > 0 ? "◷ 第 " + (entry.completedCycles + 1) + "/" + entry.totalCycles + " 次计时中" : (entry.updated || "") + (entry.tags && entry.tags.length ? " · " + entry.tags.join(" · ") : "")
                                 color: entry.notified ? (app.darkBackdrop ? "#e9bea5" : "#9a6b47") : app.colors.mutedText
                                 font.pixelSize: 11
                             }

@@ -170,20 +170,155 @@ QString NoteService::insertMedia(const QString &id, const QUrl &url, int positio
     return attach(id, position, QFileInfo(path).suffix().toLower(),
                   readFile(path, NoteMedia::maxBytes));
 }
-bool NoteService::clipboardHasImage() const
+namespace
+{
+const QString selectionMime = "application/x-liubai-markdown";
+QString mediaLink(const QString &key)
+{
+    const bool video = key.endsWith(".mp4") || key.endsWith(".wmv");
+    return (video ? QStringLiteral("[视频]") : QStringLiteral("![图片]")) + "(media/" + key + ")";
+}
+} // namespace
+bool NoteService::copyMedia(const QString &id, const QString &key)
+{
+    const auto note = find(id);
+    return note && note->media.contains(key) && copyAssets(*note, {key}, mediaLink(key));
+}
+bool NoteService::copySelection(const QString &id, const QString &text)
+{
+    const auto note = find(id);
+    const auto keys = NoteMedia::references(text);
+    return note && !keys.isEmpty() && copyAssets(*note, keys, text);
+}
+bool NoteService::copyAssets(const Note &note, const QStringList &keys, const QString &text)
+{
+    QList<QUrl> files;
+    for (const auto &key : keys)
+    {
+        const auto url = mediaUrl(note.id, key);
+        if (url.isEmpty())
+            return false;
+        files.append(url);
+    }
+    auto *mime = new QMimeData;
+    mime->setUrls(files);
+    mime->setData(selectionMime, text.toUtf8());
+    if (keys.size() == 1 && text.trimmed() == mediaLink(keys.first()))
+    {
+        const auto key = keys.first();
+        const auto bytes = note.media.value(key);
+        if (key.endsWith(".gif"))
+            mime->setData("image/gif", bytes);
+        else if (key.endsWith(".mp4"))
+            mime->setData("video/mp4", bytes);
+        else if (key.endsWith(".wmv"))
+            mime->setData("video/x-ms-wmv", bytes);
+        else
+            mime->setImageData(QImage::fromData(bytes));
+    }
+    else
+        mime->setText(text);
+    QGuiApplication::clipboard()->setMimeData(mime);
+    return true;
+}
+QVariantMap NoteService::pasteClipboard(const QString &id, int start, int end)
 {
     const auto mime = QGuiApplication::clipboard()->mimeData();
-    return mime && mime->hasImage() && !mime->hasText();
-}
-QString NoteService::pasteImage(const QString &id, int position)
-{
-    const auto image = QGuiApplication::clipboard()->image();
-    if (image.isNull() || qint64(image.width()) * image.height() > 16000000)
+    const auto note = find(id);
+    if (!mime || !note || !m_readable || note->deleted || start < 0 || end < start ||
+        end > note->body.size())
         return {};
-    QBuffer buffer;
-    if (!buffer.open(QIODevice::WriteOnly) || !image.save(&buffer, "PNG"))
-        return {};
-    return attach(id, position, "png", buffer.data());
+    const auto fail = QVariantMap{{"error", true}};
+    QMap<QString, QByteArray> assets;
+    QString text;
+    const auto urls = mime->urls();
+    if (!urls.isEmpty() && urls.first().isLocalFile())
+    {
+        qint64 total = 0;
+        for (const auto &url : urls)
+        {
+            if (!url.isLocalFile())
+                return fail;
+            const auto path = url.toLocalFile();
+            const auto bytes = readFile(path, NoteMedia::maxBytes);
+            const auto key = NoteMedia::keyFor(bytes, QFileInfo(path).suffix());
+            if (!NoteMedia::valid(key, bytes) || (total += bytes.size()) > NoteMedia::maxTotal)
+                return fail;
+            assets.insert(key, bytes);
+            text += mediaLink(key) + "\n";
+        }
+        if (mime->hasFormat(selectionMime))
+        {
+            const auto source = QString::fromUtf8(mime->data(selectionMime));
+            auto references = NoteMedia::references(source);
+            references.sort();
+            if (references != assets.keys())
+                return fail;
+            text = source;
+        }
+    }
+    else
+    {
+        QByteArray bytes;
+        QString extension;
+        if (mime->hasFormat("image/gif"))
+        {
+            bytes = mime->data("image/gif");
+            extension = "gif";
+        }
+        else if (mime->hasFormat("video/mp4") || mime->hasFormat("video/x-ms-wmv"))
+        {
+            const bool mp4 = mime->hasFormat("video/mp4");
+            bytes = mime->data(mp4 ? "video/mp4" : "video/x-ms-wmv");
+            extension = mp4 ? "mp4" : "wmv";
+        }
+        else if (mime->hasFormat("image/png") || mime->hasFormat("image/jpeg"))
+        {
+            const bool png = mime->hasFormat("image/png");
+            bytes = mime->data(png ? "image/png" : "image/jpeg");
+            extension = png ? "png" : "jpeg";
+        }
+        else if (mime->hasImage())
+        {
+            const auto image = QGuiApplication::clipboard()->image();
+            QBuffer buffer;
+            if (image.isNull() || qint64(image.width()) * image.height() > 16000000 ||
+                !buffer.open(QIODevice::WriteOnly) || !image.save(&buffer, "PNG"))
+                return fail;
+            bytes = buffer.data();
+            extension = "png";
+        }
+        else if (mime->hasText())
+            return {{"text", mime->text()}};
+        else
+            return {};
+        const auto key = NoteMedia::keyFor(bytes, extension);
+        if (!NoteMedia::valid(key, bytes))
+            return fail;
+        assets.insert(key, bytes);
+        text = mediaLink(key) + "\n";
+    }
+    if (start > 0 && note->body[start - 1] != '\n' && !text.startsWith('\n'))
+        text.prepend('\n');
+    if (!text.endsWith('\n'))
+        text.append('\n');
+    if (note->body.size() - (end - start) + text.size() > 200000)
+        return fail;
+    const auto previous = m_notes;
+    auto *target = find(id);
+    target->body.replace(start, end - start, text);
+    target->media.insert(assets);
+    const auto keys = NoteMedia::references(target->body);
+    for (const auto &key : target->media.keys())
+        if (!keys.contains(key))
+            target->media.remove(key);
+    if (!NoteMedia::fits(m_notes))
+    {
+        m_notes = previous;
+        return fail;
+    }
+    target->updated = QDateTime::currentDateTimeUtc();
+    return saveChange(previous) ? QVariantMap{{"text", text}, {"media", true}} : fail;
 }
 QString NoteService::attach(const QString &id, int position, const QString &extension,
                             const QByteArray &data)
@@ -196,8 +331,7 @@ QString NoteService::attach(const QString &id, int position, const QString &exte
     if (!NoteMedia::valid(key, data))
         return {};
     const bool video = extension == "mp4" || extension == "wmv";
-    const auto markup =
-        (video ? QStringLiteral("[视频]") : QStringLiteral("![图片]")) + "(media/" + key + ")\n";
+    const auto markup = mediaLink(key) + "\n";
     const auto insertion =
         position > 0 && note->body[position - 1] != '\n' ? "\n" + markup : markup;
     if (note->body.size() + insertion.size() > 200000)

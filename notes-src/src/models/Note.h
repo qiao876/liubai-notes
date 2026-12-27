@@ -13,5 +13,6 @@ struct Note
     bool pinned = false;
     QStringList tags;
     QMap<QString, QByteArray> media;
+    qint64 pausedMs = 0;
     static bool validTags(const QStringList &tags);
 };

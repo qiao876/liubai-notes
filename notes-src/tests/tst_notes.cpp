@@ -1,3 +1,4 @@
+#include "app/DesktopActions.h"
 #include "services/MaterialSettings.h"
 #include "services/NoteService.h"
 #include "services/NoteStorage.h"
@@ -11,10 +12,121 @@
 #include <QTemporaryDir>
 #include <QTimeZone>
 #include <QtTest>
+#ifdef Q_OS_WIN
+#include <windows.h>
+#endif
 class Tests : public QObject
 {
     Q_OBJECT
   private slots:
+    void globalHotkeyDispatch()
+    {
+#ifdef Q_OS_WIN
+        DesktopActions actions({});
+        if (!actions.setShortcuts(true))
+            QSKIP("Global keys are in use");
+        QSignalSpy opened(&actions, &DesktopActions::showRequested);
+        QSignalSpy added(&actions, &DesktopActions::newNoteRequested);
+        MSG message{};
+        message.message = WM_HOTKEY;
+        message.wParam = 0x1461;
+        QVERIFY(actions.nativeEventFilter("windows_dispatcher_MSG", &message, nullptr));
+        QCOMPARE(opened.count(), 1);
+        QCOMPARE(added.count(), 0);
+        message.wParam = 0x1462;
+        QVERIFY(actions.nativeEventFilter("windows_dispatcher_MSG", &message, nullptr));
+        QCOMPARE(opened.count(), 2);
+        QCOMPARE(added.count(), 1);
+        QVERIFY(actions.setShortcuts(false));
+        QVERIFY(!actions.nativeEventFilter("windows_dispatcher_MSG", &message, nullptr));
+#endif
+    }
+    void liveUpdateCheck()
+    {
+        if (!qEnvironmentVariableIsSet("NOTES_TEST_UPDATES"))
+            QSKIP("Live GitHub test is opt-in");
+        QCoreApplication::setApplicationVersion("1.0.0");
+        DesktopActions actions({});
+        QSignalSpy result(&actions, &DesktopActions::updateResult);
+        actions.checkUpdates();
+        QVERIFY(actions.checking());
+        actions.checkUpdates();
+        QTRY_COMPARE_WITH_TIMEOUT(result.count(), 1, 20000);
+        QVERIFY(!actions.checking());
+        QVERIFY2(result.first()[1].toBool(), qPrintable(result.first()[0].toString()));
+    }
+    void pausedTimersPersist()
+    {
+        QTemporaryDir dir;
+        const auto path = dir.filePath("notes.json");
+        NoteService service(path);
+        const auto id = service.create();
+        QVERIFY(!service.pause(id));
+        QVERIFY(service.start(id, 3, 3));
+        QVERIFY(service.flush());
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        auto data = QJsonDocument::fromJson(file.readAll()).object();
+        file.close();
+        auto notes = data["notes"].toArray();
+        auto record = notes.first().toObject();
+        record["deadline"] =
+            QDateTime::currentDateTimeUtc().addSecs(-1).toString(Qt::ISODateWithMs);
+        notes[0] = record;
+        data["notes"] = notes;
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write(QJsonDocument(data).toJson());
+        file.close();
+        NoteService running(path);
+        QVERIFY(running.pause(id));
+        const auto remaining = running.get(id)["pausedMs"].toLongLong();
+        QVERIFY(remaining > 0 && remaining <= 180000);
+        QCOMPARE(running.get(id)["deadline"].toLongLong(), 0);
+        QCOMPARE(running.get(id)["completedCycles"].toInt(), 1);
+        NoteService reopened(path);
+        QVERIFY(reopened.writable());
+        QSignalSpy due(&reopened, &NoteService::due);
+        reopened.check(QDateTime::currentDateTimeUtc().addDays(2));
+        QCOMPARE(due.count(), 0);
+        QCOMPARE(reopened.get(id)["pausedMs"].toLongLong(), remaining);
+        QVERIFY(reopened.resume(id));
+        const auto deadline = reopened.get(id)["deadline"].toLongLong();
+        QVERIFY(deadline > reopened.now());
+        QCOMPARE(reopened.get(id)["pausedMs"].toLongLong(), 0);
+        reopened.check(QDateTime::fromMSecsSinceEpoch(deadline, QTimeZone::UTC));
+        QCOMPARE(due.count(), 1);
+        QCOMPARE(reopened.get(id)["completedCycles"].toInt(), 2);
+        QVERIFY(reopened.pause(id));
+        QVERIFY(reopened.get(id)["pausedMs"].toLongLong() <= 180000);
+        QVERIFY(reopened.remove(id));
+        QVERIFY(reopened.restore(id));
+        QCOMPARE(reopened.get(id)["pausedMs"].toLongLong(), 0);
+        QVERIFY(!reopened.resume(id));
+    }
+    void themesAndUpdateMetadata()
+    {
+        QTemporaryDir dir;
+        const auto path = dir.filePath("appearance.json");
+        MaterialSettings settings(path);
+        QCOMPARE(settings.theme(), "system");
+        QVERIFY(settings.setTheme("dark"));
+        QVERIFY(settings.setMode("frost"));
+        QCOMPARE(MaterialSettings(path).theme(), "dark");
+        QVERIFY(settings.setTheme("light"));
+        QCOMPARE(MaterialSettings(path).mode(), "frost");
+        QVERIFY(!settings.setTheme("invalid"));
+        QCOMPARE(settings.theme(), "light");
+        QCOMPARE(DesktopActions::latestVersion(
+                     R"({"tag_name":"v1.10.0","draft":false,"prerelease":false})"),
+                 "1.10.0");
+        QVERIFY(DesktopActions::latestVersion(
+                    R"({"tag_name":"v2.0.0","draft":false,"prerelease":true})")
+                    .isEmpty());
+        QVERIFY(DesktopActions::latestVersion(
+                    R"({"tag_name":"v1.2.0/sub","draft":false,"prerelease":false})")
+                    .isEmpty());
+        QVERIFY(DesktopActions::latestVersion("invalid").isEmpty());
+    }
     void mediaAndMarkdownRoundTrip()
     {
         QTemporaryDir dir;

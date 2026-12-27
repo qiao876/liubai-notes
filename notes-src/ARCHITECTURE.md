@@ -94,3 +94,9 @@ NoteEditor 编辑当前笔记的置顶和标签，Main 组合标签筛选、全�
 MarkdownFormatter 按围栏和媒体引用划分预览段落。NotePreview 渲染正文、代码和媒体，复制使用原始代码文本。NoteFind 搜索正文或各预览段的可见文本，选区变更不会重新扫描。菜单与下拉项使用不透明状态色，停用颜色过渡。
 
 NoteMedia 处理 UTF-8 文件和本地附件。媒体键由内容摘要和扩展名组成，导入只读取同级 media 文件夹内的受支持文件。包含附件时 NoteRepository 写入第 4 版 JSON，媒体随笔记和备份保存。没有附件时仍写第 3 版。预览将验证过的媒体写到会话临时目录，视频使用 Qt Multimedia 的 Windows 后端。
+
+## 1.5.0 使用体验
+
+MaterialSettings 分别保存材质和明暗主题。DesktopActions 管理 Windows 全局快捷键和手动更新检查。更新请求只接受正式版本号，API 限流时从 GitHub 最新发布页的跳转地址获取版本号。
+
+NoteService 以毫秒保存暂停时的剩余时间，暂停时清空截止时间，恢复时重算截止时间。存在暂停计时时使用第 5 版 JSON。剪贴板通过 NoteMedia 处理文件列表、图像和媒体数据，混合选区通过自定义格式保留 Markdown 原文。文件引用使用会话临时目录，粘贴时重新校验媒体内容。

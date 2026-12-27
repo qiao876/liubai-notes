@@ -43,6 +43,10 @@ Item {
     signal purgeRequested
     signal metadataChanged
     signal imported(string id)
+    readonly property bool dialogOpen: tagDialog.visible || codeMenu.visible || fileMenu.visible || mediaDialog.visible || importDialog.visible || exportDialog.visible
+    function focusBody() {
+        body.forceActiveFocus();
+    }
     function timerVisible() {
         return timerPanel.visible;
     }
@@ -120,11 +124,46 @@ Item {
         enabled: editor.visible && !!editor.note.id && !editor.note.deleted && service.writable
         onActivated: editor.insertCode("text")
     }
-    function addMedia(url, fromClipboard) {
+    function pasteContent() {
+        if (!note.id || note.deleted || !service.writable)
+            return;
+        const start = preview ? body.length : body.selectionStart;
+        const end = preview ? body.length : body.selectionEnd;
+        const pasted = service.pasteClipboard(noteId, start, end);
+        if (pasted.error) {
+            notify("无法粘贴，请检查文件格式、大小和剩余空间。");
+            return;
+        }
+        if (!pasted.text)
+            return;
+        const text = pasted.text.replace(/\r\n?/g, "\n");
+        if (body.length - (end - start) + text.length > maxBodyLength) {
+            rejectOverflow();
+            return;
+        }
+        loading = true;
+        body.remove(start, end);
+        body.insert(start, text);
+        body.cursorPosition = start + text.length;
+        loading = false;
+        if (pasted.media) {
+            preview = true;
+        } else {
+            preview = false;
+            save();
+            body.forceActiveFocus();
+        }
+    }
+    Shortcut {
+        sequence: "Ctrl+V"
+        enabled: editor.visible && editor.preview && !editor.dialogOpen && !titleField.activeFocus && !findBar.visible && !!editor.note.id && !editor.note.deleted && service.writable
+        onActivated: editor.pasteContent()
+    }
+    function addMedia(url) {
         if (!note.id || note.deleted || !service.writable)
             return;
         const position = preview ? body.length : body.cursorPosition;
-        const markup = fromClipboard ? service.pasteImage(noteId, position) : service.insertMedia(noteId, url, position);
+        const markup = service.insertMedia(noteId, url, position);
         if (!markup) {
             notify("无法插入媒体。请检查格式、文件大小和笔记剩余空间。");
             return;
@@ -144,7 +183,7 @@ Item {
         id: mediaDialog
         title: "插入图片、GIF 或视频"
         nameFilters: ["媒体文件 (*.png *.jpg *.jpeg *.bmp *.gif *.mp4 *.wmv)"]
-        onAccepted: editor.addMedia(selectedFile, false)
+        onAccepted: editor.addMedia(selectedFile)
     }
     Files.FileDialog {
         id: importDialog
@@ -231,7 +270,7 @@ Item {
         enabled: !!editor.note.id && !editor.note.deleted && service.writable
         onDropped: drop => {
             if (drop.hasUrls && drop.urls.length === 1)
-                editor.addMedia(drop.urls[0], false);
+                editor.addMedia(drop.urls[0]);
         }
     }
     GlassPanel {
@@ -451,10 +490,14 @@ Item {
                 textFormat: TextEdit.PlainText
                 selectByMouse: true
                 disabled: !editor.note.id || editor.note.deleted || !service.writable
+                Keys.priority: Keys.BeforeItem
                 Keys.onPressed: event => {
-                    if (event.matches(StandardKey.Paste) && service.clipboardHasImage()) {
+                    if (event.matches(StandardKey.Paste)) {
                         event.accepted = true;
-                        editor.addMedia("", true);
+                        editor.pasteContent();
+                    } else if (event.matches(StandardKey.Copy) && body.selectedText && service.copySelection(editor.noteId, body.selectedText)) {
+                        event.accepted = true;
+                        editor.notify("已复制媒体和选中文字");
                     }
                 }
                 onTextChanged: {
@@ -492,6 +535,7 @@ Item {
             dark: editor.darkBackdrop
             source: body.text
             onCopied: editor.notify("已复制代码")
+            onMediaCopied: ok => editor.notify(ok ? "已复制媒体" : "媒体复制失败")
         }
         FocusTimer {
             id: timerPanel
