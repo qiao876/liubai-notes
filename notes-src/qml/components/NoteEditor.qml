@@ -52,11 +52,7 @@ Item {
         preview = !!note.preview;
         titleField.text = note.title || "";
         body.text = note.body || "";
-        const presets = [5, 15, 25, 45];
-        const savedMinutes = note.timerMinutes || 25;
-        duration.currentIndex = presets.includes(savedMinutes) ? presets.indexOf(savedMinutes) : 4;
-        minutes.value = savedMinutes;
-        repeats.value = note.totalCycles || 1;
+        timerPanel.load();
         loading = false;
     }
     function save() {
@@ -119,31 +115,20 @@ Item {
         enabled: editor.visible && !!editor.note.id && !editor.note.deleted && service.writable
         onActivated: editor.insertCode("text")
     }
-    function remaining() {
-        const sec = Math.max(0, Math.ceil((Number(note.deadline || 0) - service.now) / 1000));
-        return Math.floor(sec / 3600).toString().padStart(2, "0") + ":" + Math.floor(sec / 60 % 60).toString().padStart(2, "0") + ":" + (sec % 60).toString().padStart(2, "0");
-    }
     function startTimer() {
-        Qt.inputMethod.commit();
-        if ((duration.currentIndex === 4 && !minutes.commitInput()) || !repeats.commitInput())
-            return;
-        if (!service.start(noteId, duration.currentIndex === 4 ? minutes.value : [5, 15, 25, 45][duration.currentIndex], repeats.value))
-            notify("无法保存计时设置，已保留原来的计时状态。");
-        else
-            feedback = "";
+        timerPanel.startTimer();
     }
     GlassPanel {
         anchors.fill: parent
         anchors.margins: 16
-        radius: 22
-        topTint: "#28ffffff"
-        bottomTint: "#18ffffff"
+        radius: 16
+        glassOpacity: .89
         z: -1
     }
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: editor.compact ? 18 : 32
-        spacing: editor.compact ? 10 : 16
+        anchors.margins: 30
+        spacing: 10
         RowLayout {
             Layout.fillWidth: true
             GlassButton {
@@ -177,15 +162,19 @@ Item {
         }
         FluTextBox {
             id: titleField
-            background: GlassPanel {
-                radius: 10
-                topTint: "#70ffffff"
-                bottomTint: "#22ffffff"
-                border.color: titleField.activeFocus ? editor.colors.focusOutline : editor.colors.outline
+            background: Rectangle {
+                color: "transparent"
+                radius: 6
+                border.color: titleField.activeFocus ? editor.colors.focusOutline : "transparent"
             }
+            leftPadding: 2
+            font.bold: true
+            selectionColor: editor.colors.textSelection
             objectName: "noteTitle"
+            placeholderNormalColor: editor.colors.mutedText
+            placeholderFocusColor: editor.colors.mutedText
             Layout.fillWidth: true
-            implicitHeight: 48
+            implicitHeight: 40
             font.pixelSize: 22
             maximumLength: 200
             cleanEnabled: false
@@ -215,8 +204,7 @@ Item {
                     padding: 6
                     background: GlassPanel {
                         radius: 12
-                        topTint: "#e6fafbfc"
-                        bottomTint: "#ccf0f1f3"
+                        glassOpacity: .97
                     }
                     y: parent.height
                     GlassMenuItem {
@@ -248,8 +236,14 @@ Item {
                 onClicked: editor.preview = !editor.preview
             }
         }
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: 1
+            color: body.activeFocus ? editor.colors.focusOutline : editor.colors.outline
+        }
         ScrollView {
             id: scroll
+            objectName: "editorBodyScroll"
             visible: !editor.preview
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -257,13 +251,13 @@ Item {
             contentWidth: availableWidth
             FluMultilineTextBox {
                 id: body
-                background: GlassPanel {
-                    radius: 12
-                    topTint: "#35ffffff"
-                    bottomTint: "#58f3f4f5"
-                    border.color: body.activeFocus ? editor.colors.focusOutline : editor.colors.outline
-                }
+                background: null
+                leftPadding: 1
+                topPadding: 0
+                selectionColor: editor.colors.textSelection
                 objectName: "noteBody"
+                placeholderNormalColor: editor.colors.mutedText
+                placeholderFocusColor: editor.colors.mutedText
                 width: scroll.availableWidth
                 height: Math.max(scroll.height, contentHeight + 24)
                 placeholderText: "从一句话开始…"
@@ -297,11 +291,7 @@ Item {
         }
         ScrollView {
             id: previewScroll
-            background: GlassPanel {
-                radius: 12
-                topTint: "#35ffffff"
-                bottomTint: "#28ffffff"
-            }
+            background: null
             visible: editor.preview
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -316,102 +306,20 @@ Item {
                 wrapMode: TextEdit.Wrap
                 font.pixelSize: 15
                 color: editor.colors.text
-                text: editor.preview ? formatter.render(body.text) : ""
-                padding: 10
+                text: editor.preview ? formatter.render(body.text, editor.darkBackdrop) : ""
+                padding: 1
             }
         }
-        GlassPanel {
+        FocusTimer {
             id: timerPanel
-            objectName: "timerPanel"
-            visible: !!editor.note.id && !editor.note.deleted
             Layout.fillWidth: true
-            implicitHeight: editor.compact ? 204 : 196
-            radius: 12
-            topTint: editor.note.notified ? "#f5fff0e8" : "#42ffffff"
-            bottomTint: editor.note.notified ? "#d9ffe9e0" : "#28eef0f3"
-            ColumnLayout {
-                anchors.fill: parent
-                anchors.margins: 16
-                spacing: 10
-                RowLayout {
-                    Layout.fillWidth: true
-                    Text {
-                        text: editor.note.notified ? "倒计时结束" : editor.note.deadline > 0 ? editor.remaining() : "专注倒计时"
-                        font.pixelSize: 20
-                        font.bold: true
-                        color: editor.colors.text
-                        Layout.fillWidth: true
-                    }
-                    GlassButton {
-                        objectName: "stopTimerButton"
-                        visible: editor.note.deadline > 0
-                        text: editor.note.notified ? "知道了" : "取消计时"
-                        onClicked: {
-                            if (!service.stop(noteId))
-                                editor.notify("无法保存操作，已保留原来的计时状态。");
-                            else
-                                editor.feedback = "";
-                        }
-                    }
-                }
-                RowLayout {
-                    Layout.fillWidth: true
-                    GlassCombo {
-                        id: duration
-                        objectName: "timerDuration"
-                        Layout.fillWidth: true
-                        model: ["5 分钟", "15 分钟", "25 分钟", "45 分钟", "自定义"]
-                        currentIndex: 2
-                    }
-                    GlassNumber {
-                        id: minutes
-                        objectName: "timerMinutes"
-                        valueLabel: "专注分钟"
-                        visible: duration.currentIndex === 4
-                        from: 1
-                        to: 10080
-                        value: 25
-                        editable: true
-                        implicitWidth: 120
-                    }
-                    GlassAction {
-                        objectName: "startTimerButton"
-                        text: editor.note.deadline > 0 && !editor.note.notified ? "重新计时" : "开始"
-                        disabled: !editor.note.id || editor.note.deleted || !service.writable
-                        onClicked: editor.startTimer()
-                    }
-                }
-                RowLayout {
-                    Layout.fillWidth: true
-                    Text {
-                        text: "计时次数"
-                        color: editor.colors.mutedText
-                        font.pixelSize: 12
-                    }
-                    GlassNumber {
-                        id: repeats
-                        valueLabel: "计时次数"
-                        objectName: "timerRepeats"
-                        from: 1
-                        to: 100
-                        value: 1
-                        editable: true
-                        implicitWidth: 110
-                    }
-                    Text {
-                        text: editor.note.deadline > 0 ? "已完成 " + editor.note.completedCycles + " / " + editor.note.totalCycles + " 次" : "次（包含首次）"
-                        color: editor.colors.mutedText
-                        font.pixelSize: 12
-                        Layout.fillWidth: true
-                    }
-                }
-                Text {
-                    text: "关闭窗口可驻留托盘继续计时；完全退出后，下次启动补查。"
-                    Layout.fillWidth: true
-                    wrapMode: Text.WordWrap
-                    color: editor.colors.mutedText
-                    font.pixelSize: 11
-                }
+            service: editor.service
+            note: editor.note
+            onFeedback: message => {
+                if (message)
+                    editor.notify(message);
+                else
+                    editor.feedback = "";
             }
         }
     }

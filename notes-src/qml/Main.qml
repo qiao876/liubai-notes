@@ -292,7 +292,7 @@ ApplicationWindow {
     Component.onCompleted: {
         FluApp.init(app, Qt.locale("zh_CN"));
         FluTheme.darkMode = FluThemeType.Light;
-        FluTheme.primaryColor = "#687481";
+        FluTheme.primaryColor = app.colors.primary;
         FluTextStyle.Body = Qt.font({
             family: "Microsoft YaHei UI",
             pixelSize: 14
@@ -340,10 +340,7 @@ ApplicationWindow {
         windowSurface: true
         anchors.fill: parent
         radius: app.windowMaximized ? 0 : 20
-        border.width: 2
-        border.color: "#bd8c96a3"
-        topTint: app.nativeGlassActive ? "#33ffffff" : "#e0fbfbfc"
-        bottomTint: app.nativeGlassActive ? "#26f2f3f4" : "#d9f0f1f3"
+        border.color: app.darkBackdrop ? app.colors.outline : "#ced7e3"
     }
     GlassTitleBar {
         id: glassTitle
@@ -369,16 +366,20 @@ ApplicationWindow {
         spacing: 0
         GlassPanel {
             radius: 0
-            topTint: "#18ffffff"
-            bottomTint: "#12eef0f3"
+            bottomLeftRadius: app.windowMaximized ? 0 : 20
+            bottomRightRadius: app.narrow && !app.windowMaximized ? 20 : 0
+            topTint: app.darkBackdrop ? app.colors.panelTop : app.colors.canvas
+            bottomTint: topTint
+            glassOpacity: .62
             visible: !app.narrow || !app.mobileEditor
             Layout.preferredWidth: app.narrow ? app.width : Math.min(360, app.width * 0.31)
             Layout.fillHeight: true
 
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: app.narrow ? 20 : 26
-                spacing: 16
+                anchors.margins: 18
+                anchors.bottomMargin: 14
+                spacing: 12
                 RowLayout {
                     Layout.fillWidth: true
                     Text {
@@ -407,6 +408,7 @@ ApplicationWindow {
                             }
                             background: GlassPanel {
                                 radius: 12
+                                glassOpacity: .97
                                 topTint: app.colors.popupTop
                                 bottomTint: app.colors.popupBottom
                             }
@@ -443,17 +445,14 @@ ApplicationWindow {
                         onClicked: app.add()
                     }
                 }
-                Text {
-                    text: "记下想法，给专注留一点时间。"
-                    color: app.colors.mutedText
-                    font.pixelSize: 12
-                }
                 FluTextBox {
                     id: search
+                    placeholderFocusColor: app.colors.mutedText
+                    placeholderNormalColor: app.colors.mutedText
+                    selectionColor: app.colors.textSelection
                     background: GlassPanel {
                         radius: 10
-                        topTint: "#35ffffff"
-                        bottomTint: "#bffffffF"
+                        glassOpacity: .94
                         border.color: search.activeFocus ? app.colors.focusOutline : app.colors.outline
                     }
                     Layout.fillWidth: true
@@ -464,10 +463,12 @@ ApplicationWindow {
                 RowLayout {
                     GlassButton {
                         text: "全部笔记"
+                        accent: !app.trash
                         onClicked: app.trash = false
                     }
                     GlassButton {
                         text: "回收站"
+                        accent: app.trash
                         onClicked: app.trash = true
                     }
                     Item {
@@ -495,17 +496,19 @@ ApplicationWindow {
                         readonly property var entry: app.visibleNotes[index] || ({})
                         objectName: "noteRow_" + entry.id
                         width: noteList.width
-                        height: 114
+                        height: 91
                         radius: 10
                         topTint: app.selectedIds.includes(entry.id) ? app.colors.selectionTop : app.colors.panelTop
                         bottomTint: app.selectedIds.includes(entry.id) ? app.colors.selectionBottom : app.colors.panelBottom
-                        border.width: app.selectedId === entry.id ? 2 : 1
+                        glassOpacity: .83
+                        border.width: app.selectedId === entry.id && app.selectedIds.length > 1 ? 2 : 1
                         border.color: app.selectedIds.includes(entry.id) ? app.colors.selectedOutline : app.colors.outline
                         ColumnLayout {
                             anchors.fill: parent
-                            anchors.margins: 14
+                            anchors.margins: 11
                             spacing: 6
                             Text {
+                                font.pixelSize: 14
                                 text: entry.title || "未命名笔记"
                                 textFormat: Text.PlainText
                                 Layout.fillWidth: true
@@ -572,8 +575,7 @@ ApplicationWindow {
         id: purgeDialog
         background: GlassPanel {
             radius: 16
-            topTint: "#edf9fafb"
-            bottomTint: "#d9eff1f3"
+            glassOpacity: .97
         }
         objectName: "purgeConfirmation"
         anchors.centerIn: parent

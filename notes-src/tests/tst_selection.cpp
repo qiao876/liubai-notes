@@ -233,6 +233,117 @@ class SelectionTests : public QObject
         QVERIFY(QMetaObject::invokeMethod(window, "openReminder", Q_ARG(QVariant, ids)));
         QCOMPARE(window->property("selectedId").toString(), b);
     }
+    void compactTimerLayout_data()
+    {
+        QTest::addColumn<QSize>("viewport");
+        QTest::newRow("full") << QSize(1180, 820);
+        QTest::newRow("short-split") << QSize(900, 520);
+        QTest::newRow("narrow-editor") << QSize(720, 520);
+    }
+    void compactTimerLayout()
+    {
+        QFETCH(QSize, viewport);
+        TestWindow ui;
+        const auto id = ui.service.create();
+        auto *window = ui.open();
+        QVERIFY(window);
+        window->resize(viewport);
+        QVERIFY(QMetaObject::invokeMethod(window, "select", Q_ARG(QVariant, QVariant(id))));
+        QTRY_COMPARE(window->size(), viewport);
+        auto *root = window->contentItem();
+        auto *list = find(root, "notesList");
+        auto *body = find(root, "editorBodyScroll");
+        auto *panel = find(root, "timerPanel");
+        auto *summary = find(root, "timerSummary");
+        auto *duration = find(root, "timerDuration");
+        auto *minutes = find(root, "timerMinutes");
+        auto *repeats = find(root, "timerRepeats");
+        auto *start = find(root, "startTimerButton");
+        auto *stop = find(root, "stopTimerButton");
+        QVERIFY(list && body && panel && summary && duration && minutes && repeats && start && stop);
+        QTRY_COMPARE(list->isVisible(), viewport.width() >= 900);
+        QTRY_VERIFY(panel->mapToScene(panel->boundingRect().bottomRight()).y() <= viewport.height());
+        window->grabWindow();
+
+        const auto rect = [](QQuickItem *item) { return item->mapRectToScene(item->boundingRect()); };
+        const auto click = [&](QQuickItem *item)
+        { QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier, rect(item).center().toPoint()); };
+        const auto checkLayout = [&](bool custom, bool active)
+        {
+            window->grabWindow();
+            QVERIFY(body->isVisible() && panel->isVisible());
+            QVERIFY(rect(root).contains(rect(body)));
+            QVERIFY(rect(root).contains(rect(panel)));
+            QVERIFY(rect(body).bottom() <= rect(panel).top());
+            if (!custom && !active)
+            {
+                QVERIFY(qAbs(panel->height() - 56) <= 4);
+                QVERIFY(body->height() >= 200);
+            }
+            QCOMPARE(minutes->isVisible(), custom);
+            QCOMPARE(stop->isVisible(), active);
+            if (active)
+            {
+                QVERIFY(summary->isVisible());
+                QVERIFY(rect(summary).bottom() <= rect(duration).top());
+                QVERIFY(rect(stop).bottom() <= rect(start).top());
+            }
+            QList<QQuickItem *> controls{duration, repeats, start};
+            if (custom)
+                controls.append(minutes);
+            if (active)
+                controls.append(stop);
+            if (summary->isVisible())
+                controls.append(summary);
+            for (auto *item : controls)
+            {
+                QVERIFY2(item->isVisible() && rect(panel).contains(rect(item)),
+                         qPrintable(item->objectName()));
+                for (auto *other : controls)
+                    if (item != other)
+                        QVERIFY2(!rect(item).intersects(rect(other)),
+                                 qPrintable(item->objectName() + " overlaps " + other->objectName()));
+            }
+        };
+        checkLayout(false, false);
+        if (viewport == QSize(900, 520))
+            QVERIFY(window->grabWindow().save(qApp->applicationDirPath() + "/../previews/notes-900.png"));
+        auto *popup = duration->property("popup").value<QObject *>();
+        QVERIFY(popup);
+        duration->forceActiveFocus();
+        click(duration);
+        QTRY_VERIFY(popup->property("visible").toBool());
+        QTest::keyClick(window, Qt::Key_End);
+        QTest::keyClick(window, Qt::Key_Return);
+        QTRY_VERIFY(!popup->property("visible").toBool());
+        checkLayout(true, false);
+        const auto typeNumber = [&](QQuickItem *spin, const QString &number)
+        {
+            auto *field = find(spin, "glassNumberText");
+            QVERIFY(field);
+            field->forceActiveFocus();
+            QTest::keyClick(window, Qt::Key_A, Qt::ControlModifier);
+            for (const auto ch : number)
+                QTest::keyClick(window, static_cast<Qt::Key>(Qt::Key_0 + ch.digitValue()));
+        };
+        typeNumber(minutes, "37");
+        typeNumber(repeats, "4");
+        click(start);
+        QCOMPARE(ui.service.get(id)["timerMinutes"].toInt(), 37);
+        QCOMPARE(ui.service.get(id)["totalCycles"].toInt(), 4);
+        checkLayout(true, true);
+        click(stop);
+        QCOMPARE(ui.service.get(id)["deadline"].toLongLong(), 0);
+        checkLayout(true, false);
+        click(start);
+        ui.service.check(QDateTime::currentDateTimeUtc().addSecs(4 * 37 * 60 + 1));
+        QVERIFY(ui.service.get(id)["notified"].toBool());
+        checkLayout(true, true);
+        click(stop);
+        QVERIFY(!ui.service.get(id)["notified"].toBool());
+        QCOMPARE(ui.service.get(id)["deadline"].toLongLong(), 0);
+        checkLayout(true, false);
+    }
     void markdownCodePreservesCommands()
     {
         MarkdownFormatter formatter;
@@ -250,6 +361,9 @@ class SelectionTests : public QObject
             "$env:PATH; Get-Process | Where-Object { $_.CPU -gt 1 }"));
         QVERIFY(html.contains("font-family"));
         const auto image = formatter.render("![remote](https://example.com/test.png)");
+        const QString link = "[Qt](https://www.qt.io/)";
+        QVERIFY(formatter.render(link, true).contains("#a9d3ff"));
+        QVERIFY(formatter.render(link).contains("#2056ac"));
         QVERIFY(!image.contains("<img"));
     }
     void modifiersAndTextSelection()

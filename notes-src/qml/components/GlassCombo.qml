@@ -67,7 +67,7 @@ FluComboBox {
     popup: T.Popup {
         objectName: "glassComboPopup"
         popupType: T.Popup.Item
-        y: control.height + 4
+        y: -height - 4
         width: control.width
         padding: 6
         topMargin: 8
@@ -88,7 +88,7 @@ FluComboBox {
             radius: 12
             topTint: control.colors.popupTop
             bottomTint: control.colors.popupBottom
-            border.color: "#a09da3ac"
+            glassOpacity: .97
         }
     }
 }

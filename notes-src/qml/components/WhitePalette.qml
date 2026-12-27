@@ -2,20 +2,25 @@ import QtQuick
 import FluentUI 1.0
 
 QtObject {
-    readonly property color text: FluTheme.dark ? "#f4f5f6" : "#30343b"
-    readonly property color mutedText: FluTheme.dark ? "#cbd0d5" : "#717780"
-    readonly property color outline: "#a09da3ac"
-    readonly property color focusOutline: FluTheme.dark ? "#d4e0e4ea" : "#d4798492"
-    readonly property color selectedOutline: FluTheme.dark ? "#c2d4d9e1" : "#c2717c8b"
-    readonly property color panelTop: "#30ffffff"
-    readonly property color panelBottom: "#20eceff2"
-    readonly property color selectionTop: "#63ffffff"
-    readonly property color selectionBottom: "#48b9bfc8"
-    readonly property color controlIdle: "#26ffffff"
-    readonly property color controlHover: FluTheme.dark ? "#2bffffff" : "#50ffffff"
-    readonly property color controlPressed: "#669ca4ad"
-    readonly property color controlAccent: FluTheme.dark ? "#30ffffff" : "#46ffffff"
-    readonly property color textSelection: "#809ca6b5"
-    readonly property color popupTop: FluTheme.dark ? "#bb30343a" : "#ccffffff"
-    readonly property color popupBottom: FluTheme.dark ? "#b5292d33" : "#c2edf0f3"
+    readonly property color text: FluTheme.dark ? "#f4f5f6" : "#203044"
+    readonly property color mutedText: FluTheme.dark ? "#d3dce8" : "#56677e"
+    readonly property color outline: FluTheme.dark ? "#8da8bbc9" : "#d9e2ee"
+    readonly property color focusOutline: FluTheme.dark ? "#a9d3ff" : "#4278cc"
+    readonly property color selectedOutline: FluTheme.dark ? "#87b9ff" : "#93b7ed"
+    readonly property color accentText: FluTheme.dark ? "#b4d5ff" : "#2056ac"
+    readonly property color canvas: "#f2f5f9"
+    readonly property color panelTop: FluTheme.dark ? "#202935" : "#ffffff"
+    readonly property color panelBottom: panelTop
+    readonly property color selectionTop: FluTheme.dark ? "#224577" : "#e9f2ff"
+    readonly property color selectionBottom: selectionTop
+    readonly property color controlIdle: FluTheme.dark ? "#66344357" : "#40ffffff"
+    readonly property color controlHover: FluTheme.dark ? "#485c76" : "#e4eefc"
+    readonly property color controlPressed: FluTheme.dark ? "#344966" : "#d4e4fa"
+    readonly property color controlAccent: selectionTop
+    readonly property color primary: "#285fc2"
+    readonly property color primaryHover: "#336ed3"
+    readonly property color primaryPressed: "#194caa"
+    readonly property color textSelection: FluTheme.dark ? "#42699b" : "#bdd8ff"
+    readonly property color popupTop: panelTop
+    readonly property color popupBottom: panelBottom
 }

@@ -6,6 +6,7 @@ Rectangle {
     property bool pressed: false
     property bool focused: false
     property bool disabled: false
+    property bool primary: false
     property bool accent: false
     property bool danger: false
     property bool outlined: true
@@ -13,9 +14,21 @@ Rectangle {
     implicitHeight: 30
     radius: 8
     antialiasing: true
-    color: disabled ? "#12ffffff" : pressed ? (danger ? "#55dda59b" : colors.controlPressed) : hovered ? (danger ? "#38dda59b" : colors.controlHover) : accent ? (danger ? "#24dda59b" : colors.controlAccent) : colors.controlIdle
-    border.width: outlined || focused ? 1 : 0
-    border.color: focused ? colors.focusOutline : danger ? "#aaad7c78" : accent ? colors.selectedOutline : colors.outline
+    color: {
+        if (disabled)
+            return colors.controlIdle;
+        if (danger)
+            return pressed ? "#55dda59b" : hovered ? "#38dda59b" : "#24dda59b";
+        if (primary)
+            return pressed ? colors.primaryPressed : hovered ? colors.primaryHover : colors.primary;
+        if (pressed)
+            return colors.controlPressed;
+        if (hovered)
+            return colors.controlHover;
+        return accent ? colors.controlAccent : colors.controlIdle;
+    }
+    border.width: focused ? 2 : primary ? 0 : outlined ? 1 : 0
+    border.color: focused ? (primary ? colors.textSelection : colors.focusOutline) : danger ? "#aaad7c78" : accent ? colors.selectedOutline : colors.outline
     opacity: disabled ? 0.45 : 1
     Behavior on color {
         ColorAnimation {

@@ -16,7 +16,7 @@ add_library(NotesCore STATIC src/services/MaterialSettings.h src/services/Materi
 target_include_directories(NotesCore PUBLIC src)
 target_link_libraries(NotesCore PUBLIC Qt6::Core Qt6::Gui)
 qt_add_executable(FluentNotes WIN32 src/app/MaterialRuntime.h src/app/MaterialRuntime.cpp src/app/WindowController.h src/app/WindowController.cpp src/main.cpp src/app/SingleInstance.cpp src/app/SingleInstance.h src/app/FluentUi.h src/app/NativeGlass.h src/app/NativeGlass.cpp src/app/DesktopLens.h src/app/DesktopLens.cpp)
-set(notes_qml qml/components/WhitePalette.qml qml/components/GlassMenuItem.qml qml/components/GlassControlSurface.qml qml/components/LensMaterial.qml qml/Main.qml qml/components/NoteEditor.qml qml/components/GlassPanel.qml qml/components/AuroraBackground.qml qml/components/GlassAction.qml qml/components/GlassCombo.qml qml/components/GlassNumber.qml qml/components/GlassButton.qml qml/components/GlassTitleBar.qml qml/components/WindowResizeHandles.qml)
+set(notes_qml qml/components/WhitePalette.qml qml/components/GlassMenuItem.qml qml/components/GlassControlSurface.qml qml/components/LensMaterial.qml qml/Main.qml qml/components/NoteEditor.qml qml/components/FocusTimer.qml qml/components/GlassPanel.qml qml/components/AuroraBackground.qml qml/components/GlassAction.qml qml/components/GlassCombo.qml qml/components/GlassNumber.qml qml/components/GlassButton.qml qml/components/GlassTitleBar.qml qml/components/WindowResizeHandles.qml)
 qt_add_resources(FluentNotes ui PREFIX "/" FILES ${notes_qml})
 qt_add_shaders(FluentNotes lens_shaders PREFIX "/" FILES shaders/lens.frag)
 target_link_libraries(FluentNotes PRIVATE NotesCore Qt6::Quick Qt6::QuickControls2 Qt6::Widgets Qt6::Network)
