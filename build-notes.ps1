@@ -40,7 +40,7 @@ if($running.Count -gt 0){
     Write-Host 'The previous instance remains running. Exit it from the tray before launching the updated app.'
 }
 Copy-Item -LiteralPath "$PSScriptRoot/notes-build/FluentNotes.exe" -Destination $outDir -Force
-& "$QtRoot/bin/windeployqt.exe" --release --no-translations --compiler-runtime --qmldir "$PSScriptRoot/notes-src/qml" --qmlimport "$PSScriptRoot/notes-deps/runtime/qml" "$outDir/FluentNotes.exe"
+& "$QtRoot/bin/windeployqt.exe" --release --no-translations --compiler-runtime --no-ffmpeg --exclude-plugins ffmpegmediaplugin --include-plugins windowsmediaplugin,qgif,qjpeg --qmldir "$PSScriptRoot/notes-src/qml" --qmlimport "$PSScriptRoot/notes-deps/runtime/qml" "$outDir/FluentNotes.exe"
 if($LASTEXITCODE -ne 0){throw 'Deployment failed'}
 & "$PSScriptRoot/scripts/optimize-notes-runtime.ps1" -Directory $outDir -Strip "$CompilerBin/strip.exe"
 $env:PATH="$env:SystemRoot\System32;$env:SystemRoot"

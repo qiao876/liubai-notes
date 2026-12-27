@@ -88,3 +88,9 @@ FocusTimer 负责计时控件、输入校验和状态展示，NoteEditor 切换�
 NoteRepository 读取第 1 至 3 版格式。第 3 版增加 pinned 和 tags。旧数据缺省为未置顶和空标签列表。NoteService 在显示时稳定排序，保留原始存储顺序，排序偏好单独写入 data/preferences.ini。
 
 NoteEditor 编辑当前笔记的置顶和标签，Main 组合标签筛选、全文搜索和选中项。NoteManagement 处理排序、文件选择和恢复确认。服务层先验证并暂存备份，确认后再保存草稿和恢复前的快照，避免轮换备份时改变恢复目标。恢复成功后重新检查到期计时。
+
+## 1.4.0 编辑器
+
+MarkdownFormatter 按围栏和媒体引用划分预览段落。NotePreview 渲染正文、代码和媒体，复制使用原始代码文本。NoteFind 搜索正文或各预览段的可见文本，选区变更不会重新扫描。菜单与下拉项使用不透明状态色，停用颜色过渡。
+
+NoteMedia 处理 UTF-8 文件和本地附件。媒体键由内容摘要和扩展名组成，导入只读取同级 media 文件夹内的受支持文件。包含附件时 NoteRepository 写入第 4 版 JSON，媒体随笔记和备份保存。没有附件时仍写第 3 版。预览将验证过的媒体写到会话临时目录，视频使用 Qt Multimedia 的 Windows 后端。

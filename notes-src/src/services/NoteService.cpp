@@ -1,4 +1,5 @@
 #include "NoteService.h"
+#include "NoteMedia.h"
 #include <QCollator>
 #include <QDir>
 #include <QFile>
@@ -125,6 +126,29 @@ bool NoteService::edit(const QString &id, const QString &title, const QString &b
         return false;
     if (n->title == title && n->body == body)
         return true;
+    if (m_mediaNote != id)
+    {
+        m_undoMedia.clear();
+        m_mediaNote = id;
+    }
+    if (!n->media.isEmpty() || !m_undoMedia.isEmpty())
+    {
+        const auto references = NoteMedia::references(body);
+        const auto previous = n->media;
+        const auto previousUndo = m_undoMedia;
+        for (const auto &key : n->media.keys())
+            if (!references.contains(key))
+                m_undoMedia.insert(key, n->media.take(key));
+        for (const auto &key : references)
+            if (m_undoMedia.contains(key))
+                n->media.insert(key, m_undoMedia.take(key));
+        if (!NoteMedia::fits(m_notes))
+        {
+            n->media = previous;
+            m_undoMedia = previousUndo;
+            return false;
+        }
+    }
     n->title = title;
     n->body = body;
     n->updated = QDateTime::currentDateTimeUtc();
@@ -248,6 +272,7 @@ bool NoteService::confirmRestore()
     // Keep the validated snapshot in memory. Flushing a draft can rotate the selected .bak.
     m_restoreReady = false;
     const auto incoming = std::exchange(m_restoreNotes, {});
+    m_undoMedia.clear();
     if (m_readable && !flush())
         return false;
     const auto folder = backupFolder().toLocalFile();
@@ -308,6 +333,8 @@ bool NoteService::applyBatch(const QStringList &ids, const QString &operation)
     const auto previous = m_notes;
     if (operation == "purge")
     {
+        if (selected.contains(m_mediaNote))
+            m_undoMedia.clear();
         m_notes.removeIf([&selected](const Note &note) { return selected.contains(note.id); });
     }
     else

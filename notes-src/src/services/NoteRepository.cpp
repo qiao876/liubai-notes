@@ -1,10 +1,12 @@
 #include "NoteRepository.h"
+#include "NoteMedia.h"
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QSaveFile>
 #include <QSet>
+#include <algorithm>
 namespace
 {
 QString stamp(const QDateTime &d)
@@ -35,7 +37,7 @@ bool readNotes(QFile &f, QList<Note> &notes, QByteArray &bytes, QString &error)
         return false;
     };
     const int version = root["version"].toInt();
-    if (e.error != QJsonParseError::NoError || !doc.isObject() || version < 1 || version > 3 ||
+    if (e.error != QJsonParseError::NoError || !doc.isObject() || version < 1 || version > 4 ||
         !root["notes"].isArray())
         return fail();
     QList<Note> loaded;
@@ -100,9 +102,28 @@ bool readNotes(QFile &f, QList<Note> &notes, QByteArray &bytes, QString &error)
             if (!Note::validTags(n.tags))
                 return fail();
         }
+        if (version == 4)
+        {
+            if (!o["media"].isObject())
+                return fail();
+            const auto assets = o["media"].toObject();
+            for (auto it = assets.begin(); it != assets.end(); ++it)
+            {
+                if (!it.value().isString() ||
+                    it.value().toString().size() > NoteMedia::maxBytes * 4 / 3)
+                    return fail();
+                const auto bytes = QByteArray::fromBase64Encoding(
+                    it.value().toString().toLatin1(), QByteArray::AbortOnBase64DecodingErrors);
+                if (!bytes || !NoteMedia::valid(it.key(), bytes.decoded))
+                    return fail();
+                n.media.insert(it.key(), bytes.decoded);
+            }
+        }
         ids.insert(n.id);
         loaded.append(n);
     }
+    if (!NoteMedia::fits(loaded))
+        return fail();
     notes = loaded;
     return true;
 }
@@ -148,21 +169,34 @@ bool NoteRepository::copyValidatedTo(const QString &destination, QString &error)
 bool NoteRepository::save(const QList<Note> &notes, QString &error, Backup backup) const
 {
     QJsonArray a;
+    const bool hasMedia =
+        std::any_of(notes.begin(), notes.end(), [](const Note &n) { return !n.media.isEmpty(); });
     for (const auto &n : notes)
-        a.append(QJsonObject{{"id", n.id},
-                             {"title", n.title},
-                             {"body", n.body},
-                             {"updated", stamp(n.updated)},
-                             {"deadline", stamp(n.deadline)},
-                             {"notified", n.notified},
-                             {"deleted", n.deleted},
-                             {"durationSeconds", n.durationSeconds},
-                             {"totalCycles", n.totalCycles},
-                             {"completedCycles", n.completedCycles},
-                             {"preview", n.preview},
-                             {"pinned", n.pinned},
-                             {"tags", QJsonArray::fromStringList(n.tags)}});
-    const auto bytes = QJsonDocument(QJsonObject{{"version", 3}, {"notes", a}}).toJson();
+    {
+        QJsonObject record{{"id", n.id},
+                           {"title", n.title},
+                           {"body", n.body},
+                           {"updated", stamp(n.updated)},
+                           {"deadline", stamp(n.deadline)},
+                           {"notified", n.notified},
+                           {"deleted", n.deleted},
+                           {"durationSeconds", n.durationSeconds},
+                           {"totalCycles", n.totalCycles},
+                           {"completedCycles", n.completedCycles},
+                           {"preview", n.preview},
+                           {"pinned", n.pinned},
+                           {"tags", QJsonArray::fromStringList(n.tags)}};
+        if (hasMedia)
+        {
+            QJsonObject assets;
+            for (auto it = n.media.cbegin(); it != n.media.cend(); ++it)
+                assets.insert(it.key(), QString::fromLatin1(it.value().toBase64()));
+            record["media"] = assets;
+        }
+        a.append(record);
+    }
+    const auto bytes =
+        QJsonDocument(QJsonObject{{"version", hasMedia ? 4 : 3}, {"notes", a}}).toJson();
     QFile old(m_path);
     const bool hasOriginal = old.exists();
     if (backup != Backup::PreserveDamaged && (hasOriginal || backup == Backup::AfterPurge))

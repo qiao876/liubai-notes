@@ -667,6 +667,13 @@ ApplicationWindow {
             noteId: app.selectedId
             compact: app.narrow
             onBackRequested: app.mobileEditor = false
+            onImported: id => {
+                app.trash = false;
+                app.query = "";
+                app.tagFilter = "";
+                app.select(id);
+                Qt.callLater(app.revealSelection);
+            }
             onMetadataChanged: {
                 app.ensureSelection(0);
                 Qt.callLater(app.revealSelection);

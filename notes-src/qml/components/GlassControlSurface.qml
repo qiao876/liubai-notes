@@ -9,6 +9,7 @@ Rectangle {
     property bool primary: false
     property bool accent: false
     property bool danger: false
+    property bool animateColor: true
     property bool outlined: true
     implicitWidth: 30
     implicitHeight: 30
@@ -31,6 +32,7 @@ Rectangle {
     border.color: focused ? (primary ? colors.textSelection : colors.focusOutline) : danger ? "#aaad7c78" : accent ? colors.selectedOutline : colors.outline
     opacity: disabled ? 0.45 : 1
     Behavior on color {
+        enabled: animateColor
         ColorAnimation {
             duration: 90
         }

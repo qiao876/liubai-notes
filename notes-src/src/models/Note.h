@@ -1,5 +1,6 @@
 #pragma once
 #include <QDateTime>
+#include <QMap>
 #include <QString>
 #include <QStringList>
 struct Note
@@ -11,5 +12,6 @@ struct Note
     bool preview = false;
     bool pinned = false;
     QStringList tags;
+    QMap<QString, QByteArray> media;
     static bool validTags(const QStringList &tags);
 };

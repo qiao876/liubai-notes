@@ -5,6 +5,7 @@
 #include "services/MaterialSettings.h"
 #include "services/NoteService.h"
 #include <QApplication>
+#include <QClipboard>
 #include <QInputMethodEvent>
 #include <QJSValue>
 #include <QQmlApplicationEngine>
@@ -57,6 +58,150 @@ class SelectionTests : public QObject
         return nullptr;
     }
   private slots:
+    void hoverOptionColors()
+    {
+        TestWindow ui;
+        ui.service.create();
+        auto *window = ui.open();
+        QVERIFY(window);
+        auto *root = window->contentItem();
+        auto *duration = find(root, "timerDuration");
+        QVERIFY(duration);
+        auto *popup = duration->property("popup").value<QObject *>();
+        QVERIFY(popup);
+        QVERIFY(QMetaObject::invokeMethod(popup, "open"));
+        QTRY_VERIFY(popup->property("visible").toBool());
+        QTRY_VERIFY(find(root, "glassComboOption_0"));
+        window->grabWindow();
+        auto *option = find(root, "glassComboOption_0");
+        const auto background = option->property("background").value<QQuickItem *>();
+        QVERIFY(background);
+        QVERIFY(!background->property("animateColor").toBool());
+        const auto pos = option->mapToScene(option->boundingRect().center()).toPoint();
+        QTest::mouseMove(window, pos);
+        QTRY_VERIFY(option->property("hovered").toBool());
+        QCOMPARE(background->property("color").value<QColor>(), QColor("#e4eefc"));
+        QTest::mouseMove(window, QPoint(10, 10));
+        QTRY_VERIFY(!option->property("hovered").toBool());
+        QVERIFY(background->property("color").value<QColor>().alpha() == 255);
+        QVERIFY(QMetaObject::invokeMethod(popup, "close"));
+        auto *editor = find(root, "noteEditor");
+        QVERIFY(editor);
+        QVERIFY(QMetaObject::invokeMethod(editor, "openCodeMenu"));
+        QTRY_VERIFY(find(root, "insertCode_cpp"));
+        window->grabWindow();
+        auto *item = find(root, "insertCode_cpp");
+        const auto surface = item->property("background").value<QQuickItem *>();
+        QVERIFY(surface);
+        QVERIFY(!surface->property("animateColor").toBool());
+        QTest::mouseMove(window, item->mapToScene(item->boundingRect().center()).toPoint());
+        QTRY_VERIFY(item->property("hovered").toBool());
+        QCOMPARE(surface->property("color").value<QColor>(), QColor("#e4eefc"));
+        QTest::mouseMove(window, QPoint(10, 10));
+        QTRY_VERIFY(!item->property("hovered").toBool());
+        QCOMPARE(surface->property("color").value<QColor>().alpha(), 255);
+    }
+    void searchAndCopyCode()
+    {
+        TestWindow ui;
+        const auto id = ui.service.create();
+        const QString command = "  git status -sb\n  git log --oneline <tag>";
+        const QString text = "Git\n\n```bash\n" + command + "\n```";
+        QVERIFY(ui.service.edit(id, "test", text));
+        const auto rows = ui.formatter.blocks(text, false);
+        QCOMPARE(rows.size(), 2);
+        QVERIFY(rows.last().toMap()["html"].toString().contains("#2056ac"));
+        QVERIFY(rows.last().toMap()["html"].toString().contains("&lt;tag&gt;"));
+        auto *window = ui.open();
+        QVERIFY(window);
+        auto *root = window->contentItem();
+        auto *body = find(root, "noteBody");
+        QVERIFY(body);
+        body->forceActiveFocus();
+        QTest::keyClick(window, Qt::Key_F, Qt::ControlModifier | Qt::ShiftModifier);
+        auto *field = find(root, "findInput");
+        QVERIFY(field);
+        QTRY_VERIFY(field->isVisible());
+        field->setProperty("text", "git");
+        auto *count = find(root, "findCount");
+        QVERIFY(count);
+        QTRY_COMPARE(count->property("text").toString(), "1 / 3");
+        QCOMPARE(body->property("selectedText").toString(), "Git");
+        QTRY_VERIFY(field->hasActiveFocus());
+        QTest::qWait(100);
+        QTest::keyClick(window, Qt::Key_Return);
+        QCOMPARE(count->property("text").toString(), "2 / 3");
+        QCOMPARE(body->property("selectedText").toString(), "git");
+        QTest::keyClick(window, Qt::Key_Return, Qt::ShiftModifier);
+        QCOMPARE(count->property("text").toString(), "1 / 3");
+        QTest::keyClick(window, Qt::Key_Escape);
+        QTRY_VERIFY(!field->isVisible());
+        auto *editor = find(root, "noteEditor");
+        QVERIFY(editor);
+        editor->setProperty("preview", true);
+        QTRY_VERIFY(find(root, "copyCode_1"));
+        auto *copy = find(root, "copyCode_1");
+        window->grabWindow();
+        QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier,
+                          copy->mapToScene(copy->boundingRect().center()).toPoint());
+        QCOMPARE(QApplication::clipboard()->text(), command);
+        QTest::keyClick(window, Qt::Key_F, Qt::ControlModifier | Qt::ShiftModifier);
+        field->setProperty("text", "git");
+        QTRY_COMPARE(count->property("text").toString(), "1 / 3");
+        QTest::keyClick(window, Qt::Key_Return);
+        QCOMPARE(count->property("text").toString(), "2 / 3");
+        QCOMPARE(ui.service.get(id)["body"].toString(), text);
+    }
+    void mediaPreview()
+    {
+        TestWindow ui;
+        const auto id = ui.service.create();
+        const auto path = ui.dir.filePath("image.png");
+        QImage image(50, 30, QImage::Format_RGB32);
+        image.fill(Qt::red);
+        QVERIFY(image.save(path));
+        auto *window = ui.open();
+        QVERIFY(window);
+        auto *root = window->contentItem();
+        auto *editor = find(root, "noteEditor");
+        QVERIFY(editor);
+        QVERIFY(QMetaObject::invokeMethod(editor, "addMedia",
+                                          Q_ARG(QVariant, QVariant(QUrl::fromLocalFile(path))),
+                                          Q_ARG(QVariant, QVariant(false))));
+        QTRY_VERIFY(find(root, "mediaImage"));
+        auto *preview = find(root, "mediaImage");
+        QTRY_COMPARE(preview->property("status").toInt(), 1);
+        QTRY_VERIFY(preview->height() > 0);
+        QVERIFY(ui.service.get(id)["body"].toString().contains("media/"));
+        QCOMPARE(find(root, "noteBody")->property("text"), ui.service.get(id)["body"]);
+        QFile gif(ui.dir.filePath("two-frames.gif"));
+        QVERIFY(gif.open(QIODevice::WriteOnly));
+        gif.write(QByteArray::fromHex("47494638396101000100800000ff000000ff00"
+                                      "21ff0b4e45545343415045322e300301000000"
+                                      "21f904000a0000002c0000000001000100000202440100"
+                                      "21f904000a0000002c00000000010001000002024c01003b"));
+        gif.close();
+        QVERIFY(QMetaObject::invokeMethod(
+            editor, "addMedia", Q_ARG(QVariant, QVariant(QUrl::fromLocalFile(gif.fileName()))),
+            Q_ARG(QVariant, QVariant(false))));
+        QTRY_VERIFY(find(root, "mediaGif"));
+        auto *animation = find(root, "mediaGif");
+        QTRY_COMPARE(animation->property("frameCount").toInt(), 2);
+        QTRY_COMPARE(animation->property("currentFrame").toInt(), 1);
+        const auto video = qApp->applicationDirPath() + "/testdata/colors.mp4";
+        if (QFileInfo::exists(video))
+        {
+            QVERIFY(QMetaObject::invokeMethod(editor, "addMedia",
+                                              Q_ARG(QVariant, QVariant(QUrl::fromLocalFile(video))),
+                                              Q_ARG(QVariant, QVariant(false))));
+            QTRY_VERIFY(find(root, "playVideo"));
+            auto *button = find(root, "playVideo");
+            QVERIFY(QMetaObject::invokeMethod(button, "clicked"));
+            QTRY_VERIFY(button->property("position").toLongLong() > 0);
+            editor->setProperty("preview", false);
+            QTest::qWait(150);
+        }
+    }
     void managementControls()
     {
         TestWindow ui;
@@ -720,6 +865,7 @@ class SelectionTests : public QObject
 };
 int main(int argc, char **argv)
 {
+    qputenv("QT_MEDIA_BACKEND", "windows");
     QApplication app(argc, argv);
     QQuickWindow::setSceneGraphBackend("software");
     QQuickStyle::setStyle("Basic");

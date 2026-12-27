@@ -2,6 +2,7 @@
 #include "services/NoteService.h"
 #include "services/NoteStorage.h"
 #include <QFile>
+#include <QImage>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -14,6 +15,69 @@ class Tests : public QObject
 {
     Q_OBJECT
   private slots:
+    void mediaAndMarkdownRoundTrip()
+    {
+        QTemporaryDir dir;
+        const auto path = dir.filePath("notes.json");
+        const auto image = dir.filePath("sample.png");
+        QImage bitmap(24, 32, QImage::Format_RGB32);
+        bitmap.fill(Qt::blue);
+        QVERIFY(bitmap.save(image));
+        NoteService service(path);
+        const auto id = service.create();
+        QVERIFY(service.edit(id, "test", QStringLiteral("中文\n**bold**")));
+        const auto url = QUrl::fromLocalFile(image);
+        QVERIFY(service.insertMedia(id, url, 999).isEmpty());
+        QVERIFY(!service.insertMedia(id, url, 0).isEmpty());
+        const auto body = service.get(id)["body"].toString();
+        QVERIFY(QFile::remove(image));
+        const auto md = QUrl::fromLocalFile(dir.filePath("export.md"));
+        const auto txt = QUrl::fromLocalFile(dir.filePath("export.txt"));
+        const auto backup = QUrl::fromLocalFile(dir.filePath("export.json"));
+        QVERIFY(service.exportText(id, md));
+        QVERIFY(service.exportText(id, txt));
+        QVERIFY(!service.exportText(id, md));
+        QVERIFY(service.exportBackup(backup));
+        const auto imported = service.importText(md);
+        QVERIFY(!imported.isEmpty());
+        QCOMPARE(service.get(imported)["body"].toString(), body);
+        const auto plain = service.importText(txt);
+        QCOMPARE(service.get(plain)["body"].toString(), body);
+        NoteService reopened(path);
+        const auto key = body.section("media/", 1).section(')', 0, 0);
+        QVERIFY(!reopened.mediaUrl(imported, key).isEmpty());
+        QVERIFY(reopened.mediaUrl(plain, key).isEmpty());
+        QVERIFY(reopened.mediaUrl(id, "../notes.json").isEmpty());
+        QVERIFY(reopened.edit(id, "test", "removed"));
+        QVERIFY(reopened.mediaUrl(id, key).isEmpty());
+        QVERIFY(reopened.edit(id, "test", body));
+        QVERIFY(!reopened.mediaUrl(id, key).isEmpty());
+        QCOMPARE(reopened.prepareRestore(backup), 1);
+        QVERIFY(reopened.confirmRestore());
+        QVERIFY(!reopened.mediaUrl(id, key).isEmpty());
+        QFile invalid(dir.filePath("invalid.txt"));
+        QVERIFY(invalid.open(QIODevice::WriteOnly));
+        invalid.write(QByteArray::fromHex("ffff"));
+        invalid.close();
+        QVERIFY(reopened.importText(QUrl::fromLocalFile(invalid.fileName())).isEmpty());
+        QVERIFY(reopened.insertMedia(id, QUrl::fromLocalFile(invalid.fileName()), 0).isEmpty());
+        QVERIFY(reopened.importText(QUrl("https://example.com/remote.md")).isEmpty());
+        QVERIFY(reopened.flush());
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        auto root = QJsonDocument::fromJson(file.readAll()).object();
+        file.close();
+        QCOMPARE(root["version"].toInt(), 4);
+        auto entries = root["notes"].toArray();
+        auto entry = entries[0].toObject();
+        entry["media"] = QJsonObject{{key, "bad"}};
+        entries[0] = entry;
+        root["notes"] = entries;
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write(QJsonDocument(root).toJson());
+        file.close();
+        QVERIFY(!NoteService(path).writable());
+    }
     void manageNotesAndMigrateV2()
     {
         QTemporaryDir dir;

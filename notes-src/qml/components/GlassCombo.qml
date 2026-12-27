@@ -53,15 +53,23 @@ FluComboBox {
         font: control.font
         highlighted: control.highlightedIndex === index
         hoverEnabled: true
+        contentItem: Text {
+            text: option.text
+            color: control.colors.text
+            textFormat: Text.PlainText
+            font: option.font
+            verticalAlignment: Text.AlignVCenter
+        }
         background: GlassControlSurface {
             implicitHeight: 32
             radius: 6
             outlined: false
+            animateColor: false
             accent: option.highlighted || control.currentIndex === index
             hovered: option.hovered
             pressed: option.down
             focused: option.visualFocus
-            color: option.down ? control.colors.controlPressed : option.hovered || option.highlighted ? control.colors.controlHover : control.currentIndex === index ? control.colors.controlAccent : "transparent"
+            color: option.down ? control.colors.controlPressed : option.hovered || option.highlighted ? control.colors.controlHover : control.currentIndex === index ? control.colors.controlAccent : control.colors.panelTop
         }
     }
     popup: T.Popup {

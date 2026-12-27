@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Window
+import QtQuick.Dialogs as Files
 import QtQuick.Layouts
 import FluentUI 1.0
 
@@ -41,6 +42,7 @@ Item {
     signal transferRequested(bool restore)
     signal purgeRequested
     signal metadataChanged
+    signal imported(string id)
     function timerVisible() {
         return timerPanel.visible;
     }
@@ -49,6 +51,8 @@ Item {
         loading = true;
         feedback = "";
         codeMenu.close();
+        if (findBar.visible)
+            findBar.close();
         codeSelection = null;
         preview = !!note.preview;
         titleField.text = note.title || "";
@@ -116,6 +120,52 @@ Item {
         enabled: editor.visible && !!editor.note.id && !editor.note.deleted && service.writable
         onActivated: editor.insertCode("text")
     }
+    function addMedia(url, fromClipboard) {
+        if (!note.id || note.deleted || !service.writable)
+            return;
+        const position = preview ? body.length : body.cursorPosition;
+        const markup = fromClipboard ? service.pasteImage(noteId, position) : service.insertMedia(noteId, url, position);
+        if (!markup) {
+            notify("无法插入媒体。请检查格式、文件大小和笔记剩余空间。");
+            return;
+        }
+        loading = true;
+        body.insert(position, markup);
+        body.cursorPosition = position + markup.length;
+        loading = false;
+        preview = true;
+    }
+    Shortcut {
+        sequence: "Ctrl+Shift+F"
+        enabled: editor.visible && !!editor.note.id
+        onActivated: findBar.open()
+    }
+    Files.FileDialog {
+        id: mediaDialog
+        title: "插入图片、GIF 或视频"
+        nameFilters: ["媒体文件 (*.png *.jpg *.jpeg *.bmp *.gif *.mp4 *.wmv)"]
+        onAccepted: editor.addMedia(selectedFile, false)
+    }
+    Files.FileDialog {
+        id: importDialog
+        title: "导入为新笔记"
+        nameFilters: ["Markdown 或文本 (*.md *.txt)"]
+        onAccepted: {
+            const id = service.importText(selectedFile);
+            if (id)
+                editor.imported(id);
+            else
+                editor.notify("导入失败。请检查 UTF-8 编码、正文长度和媒体文件。");
+        }
+    }
+    Files.FileDialog {
+        id: exportDialog
+        title: "导出当前笔记"
+        fileMode: Files.FileDialog.SaveFile
+        nameFilters: ["Markdown (*.md)", "纯文本 (*.txt)"]
+        defaultSuffix: selectedNameFilter.index === 1 ? "txt" : "md"
+        onAccepted: editor.notify(service.exportText(editor.noteId, selectedFile) ? "已导出笔记。" : "导出失败，请使用新的文件名并检查目录权限。")
+    }
     function startTimer() {
         timerPanel.startTimer();
     }
@@ -174,6 +224,14 @@ Item {
                     onClicked: tagDialog.applyTags()
                 }
             }
+        }
+    }
+    DropArea {
+        anchors.fill: parent
+        enabled: !!editor.note.id && !editor.note.deleted && service.writable
+        onDropped: drop => {
+            if (drop.hasUrls && drop.urls.length === 1)
+                editor.addMedia(drop.urls[0], false);
         }
     }
     GlassPanel {
@@ -274,6 +332,42 @@ Item {
                 elide: Text.ElideRight
             }
             GlassButton {
+                objectName: "fileButton"
+                text: "文件 ▾"
+                onClicked: fileMenu.open()
+                Menu {
+                    id: fileMenu
+                    popupType: Popup.Item
+                    width: 216
+                    padding: 6
+                    y: parent.height + 4
+                    background: GlassPanel {
+                        glassOpacity: .97
+                        radius: 12
+                    }
+                    GlassMenuItem {
+                        text: "插入图片、GIF 或视频…"
+                        enabled: !!editor.note.id && !editor.note.deleted && service.writable
+                        onTriggered: mediaDialog.open()
+                    }
+                    GlassMenuItem {
+                        text: "导入 Markdown / 文本…"
+                        enabled: service.writable
+                        onTriggered: importDialog.open()
+                    }
+                    GlassMenuItem {
+                        text: "导出当前笔记…"
+                        enabled: !!editor.note.id
+                        onTriggered: exportDialog.open()
+                    }
+                }
+            }
+            GlassButton {
+                text: "查找"
+                disabled: !editor.note.id
+                onClicked: findBar.open()
+            }
+            GlassButton {
                 objectName: "insertCodeButton"
                 text: "插入代码块"
                 disabled: !editor.note.id || editor.note.deleted || !service.writable
@@ -323,6 +417,15 @@ Item {
             implicitHeight: 1
             color: body.activeFocus ? editor.colors.focusOutline : editor.colors.outline
         }
+        NoteFind {
+            id: findBar
+            Layout.fillWidth: true
+            formatter: editor.formatter
+            body: body
+            editScroll: scroll
+            preview: previewScroll
+            previewing: editor.preview
+        }
         ScrollView {
             id: scroll
             objectName: "editorBodyScroll"
@@ -333,6 +436,7 @@ Item {
             contentWidth: availableWidth
             FluMultilineTextBox {
                 id: body
+                persistentSelection: findBar.visible
                 background: null
                 leftPadding: 1
                 topPadding: 0
@@ -347,6 +451,12 @@ Item {
                 textFormat: TextEdit.PlainText
                 selectByMouse: true
                 disabled: !editor.note.id || editor.note.deleted || !service.writable
+                Keys.onPressed: event => {
+                    if (event.matches(StandardKey.Paste) && service.clipboardHasImage()) {
+                        event.accepted = true;
+                        editor.addMedia("", true);
+                    }
+                }
                 onTextChanged: {
                     if (editor.loading)
                         return;
@@ -371,26 +481,17 @@ Item {
                 }
             }
         }
-        ScrollView {
+        NotePreview {
             id: previewScroll
-            background: null
             visible: editor.preview
             Layout.fillWidth: true
             Layout.fillHeight: true
-            clip: true
-            contentWidth: availableWidth
-            TextEdit {
-                objectName: "markdownPreview"
-                width: previewScroll.availableWidth
-                readOnly: true
-                selectByMouse: true
-                textFormat: TextEdit.RichText
-                wrapMode: TextEdit.Wrap
-                font.pixelSize: 15
-                color: editor.colors.text
-                text: editor.preview ? formatter.render(body.text, editor.darkBackdrop) : ""
-                padding: 1
-            }
+            service: editor.service
+            formatter: editor.formatter
+            noteId: editor.noteId
+            dark: editor.darkBackdrop
+            source: body.text
+            onCopied: editor.notify("已复制代码")
         }
         FocusTimer {
             id: timerPanel

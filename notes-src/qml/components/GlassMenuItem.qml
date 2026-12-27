@@ -27,10 +27,11 @@ MenuItem {
     background: GlassControlSurface {
         radius: 6
         outlined: false
+        animateColor: false
         hovered: item.hovered || item.highlighted
         pressed: item.down
         focused: item.visualFocus
         disabled: !item.enabled
-        color: item.down ? item.colors.controlPressed : item.hovered || item.highlighted ? item.colors.controlHover : "transparent"
+        color: item.down ? item.colors.controlPressed : item.hovered || item.highlighted ? item.colors.controlHover : item.colors.panelTop
     }
 }

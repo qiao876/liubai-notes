@@ -12,9 +12,9 @@ FluentUI 来源：[zhuzichu520/FluentUI](https://github.com/zhuzichu520/FluentUI
 
 ## Qt 6.10.1
 
-Qt 版权归 The Qt Company Ltd. 及其他贡献者所有。程序动态使用 Qt Core、Gui、Network、Widgets、PrintSupport、Qml、Quick、Quick Controls、Quick Dialogs、布局、图形效果、SVG、Shader Tools 等运行模块，以及 Qt5Compat.GraphicalEffects。Qt 运行库按其可用的 LGPL 授权及第三方组件各自许可分发，不属于本项目 MIT 授权范围。
+Qt 版权归 The Qt Company Ltd. 及其他贡献者所有。程序动态使用 Qt Core、Gui、Network、Widgets、PrintSupport、Qml、Quick、Quick Controls、Quick Dialogs、Multimedia、布局、图形效果、SVG、Shader Tools 等运行模块，以及 Qt5Compat.GraphicalEffects。Qt 运行库按其可用的 LGPL 授权及第三方组件各自许可分发，不属于本项目 MIT 授权范围。
 
-原始 Qt LGPL / GPL 许可文本和构建工具例外见 licenses/Qt/。Qt SDK 6.10.1 的 qtbase、qtdeclarative、qtsvg、qtshadertools SPDX 清单保存在 licenses/Qt/sbom/；这些是整个对应 SDK 模块的清单，可能列出本安装包未包含的工具或测试组件，不表示这些内容全部随应用分发。
+原始 Qt LGPL / GPL 许可文本和构建工具例外见 licenses/Qt/。Qt SDK 6.10.1 的 qtbase、qtdeclarative、qtsvg、qtshadertools、qtmultimedia SPDX 清单保存在 licenses/Qt/sbom/；这些是整个对应 SDK 模块的清单，可能列出本安装包未包含的工具或测试组件，不表示这些内容全部随应用分发。
 
 第三方组件的版权、许可表达式、自定义许可文本及来源整理在 licenses/Qt/THIRD_PARTY_ATTRIBUTIONS.txt，标准许可原文位于 licenses/Qt/standard/。其中包含 FreeType、HarfBuzz、libpng、libjpeg、PCRE2、Unicode、zlib、glslang 和 SPIRV-Cross 等。保留 SBOM 中的原始许可表达式；例如带例外的许可不能简化成不带例外的 GPL。FreeType 按其可选的 FTL 路径使用，其他依赖按各自适用条款使用。
 
@@ -25,6 +25,8 @@ Qt5Compat.GraphicalEffects 使用 6.10.1 源码，固定提交 dbc825317c030701b
 ## MinGW 运行库
 
 程序附带 libgcc_s_seh-1.dll、libstdc++-6.dll 和 libwinpthread-1.dll，来自 Qt SDK 匹配的 MinGW 13.1.0。GCC 运行库适用 GPL 及 GCC Runtime Library Exception；MinGW-w64、winpthreads 各自的版权与许可见 licenses/MinGW/。这些运行库不采用留白笔记的 MIT 协议。
+
+视频播放使用 Qt Multimedia 的 Windows 插件及 Windows Media Foundation。分发包排除 FFmpeg 插件和运行库。Qt Multimedia 的源码和许可文件随依赖源码包提供。
 
 ## 发布范围
 

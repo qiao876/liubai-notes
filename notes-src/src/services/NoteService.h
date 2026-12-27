@@ -1,6 +1,7 @@
 #pragma once
 #include "NoteRepository.h"
 #include <QObject>
+#include <QTemporaryDir>
 #include <QTimer>
 #include <QUrl>
 #include <QVariantList>
@@ -29,6 +30,12 @@ class NoteService final : public QObject
     Q_INVOKABLE bool setSortMode(const QString &mode);
     Q_INVOKABLE bool setPinned(const QString &id, bool pinned);
     Q_INVOKABLE bool setTags(const QString &id, const QString &text);
+    Q_INVOKABLE QString importText(const QUrl &url);
+    Q_INVOKABLE bool exportText(const QString &id, const QUrl &url);
+    Q_INVOKABLE QString insertMedia(const QString &id, const QUrl &url, int position);
+    Q_INVOKABLE QString pasteImage(const QString &id, int position);
+    Q_INVOKABLE bool clipboardHasImage() const;
+    Q_INVOKABLE QUrl mediaUrl(const QString &id, const QString &key);
     QUrl backupFolder() const;
     QUrl rollingBackup() const { return QUrl::fromLocalFile(m_repository.path() + ".bak"); }
     Q_INVOKABLE bool exportBackup(const QUrl &url);
@@ -57,6 +64,11 @@ class NoteService final : public QObject
     void commit();
     NoteRepository m_repository;
     QList<Note> m_notes;
+    QTemporaryDir m_mediaCache;
+    QString m_mediaNote;
+    QMap<QString, QByteArray> m_undoMedia;
+    QString attach(const QString &id, int position, const QString &extension,
+                   const QByteArray &data);
     QList<Note> m_restoreNotes;
     bool m_restoreReady = false;
     QString m_sortMode = "created";
